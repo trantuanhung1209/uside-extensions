@@ -2,4 +2,9 @@
 .vscode-test/**
 .code-review-graph/**
 .gitignore
+.gitattributes
+.DS_Store
 vsc-extension-quickstart.md
+cafe-menu-app/**
+*.docx
+*.vsix

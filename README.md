@@ -4,6 +4,21 @@
 
 ---
 
+## 📑 Mục lục nhanh
+
+- [1. Bảng Prefix Snippet (`cf...` & `rn...`)](#m1)
+- [2. Cấu trúc thư mục & Lệnh chạy (Snack / Windows / macOS)](#m2)
+- [3. Code Full 10/10 Copy-Paste (bấm từng file để mở)](#m3)
+- [4. Checklist 10 câu chấm điểm](#m4)
+- [5. Xoay sở khi đề đổi chủ đề / thêm yêu cầu (5.1 → 5.7)](#m5)
+- [6. Code riêng từng câu để chụp ảnh (Câu 1 → Câu 10)](#m6)
+
+> 💡 **Mẹo xem gọn trong VS Code:** Bấm vào mũi tên `▶` ở từng mục để mở đúng đoạn code cần copy, xong bấm đóng lại — không phải cuộn dài!
+
+---
+
+<a id="m1"></a>
+
 ## 1. Bảng Prefix Snippet (VS Code)
 
 Gõ prefix rồi nhấn `Tab` (hoặc `Ctrl + Space` nếu chưa hiện gợi ý). Hỗ trợ cả `.ts`, `.tsx`, `.js`, `.jsx`, `.json`.
@@ -38,6 +53,8 @@ Các snippet này có sẵn **Tabstop** — gõ prefix + `Tab`, sửa tên rồi
 | `rnadd`    | **Form thêm mới item** vào danh sách state + UI `TextInput` & nút `Thêm` (CRUD)                                |
 
 ---
+
+<a id="m2"></a>
 
 ## 2. Cấu trúc thư mục & Cách chạy nhanh trên `https://snack.expo.dev/`
 
@@ -117,9 +134,12 @@ npx expo start --web
 
 ---
 
+<a id="m3"></a>
+
 ## 3. Code đầy đủ để Copy-Paste (Phòng khi Snippet không chạy)
 
-### 3.1. `package.json` (thêm vào `"dependencies"`)
+<details>
+<summary><strong>📌 3.1. <code>package.json</code> (thêm vào <code>"dependencies"</code>)</strong></summary>
 
 ```json
 "@react-navigation/native": "*",
@@ -130,9 +150,10 @@ npx expo start --web
 "react-redux": "*"
 ```
 
----
+</details>
 
-### 3.2. `data/drinks.ts` (`cfdata`)
+<details>
+<summary><strong>📌 3.2. <code>data/drinks.ts</code> (<code>cfdata</code>)</strong></summary>
 
 ```ts
 // Kiểu dữ liệu cho 1 đồ uống
@@ -168,9 +189,10 @@ export const loadDrinks = (): Promise<Drink[]> =>
   new Promise((resolve) => setTimeout(() => resolve([...DRINKS]), 800));
 ```
 
----
+</details>
 
-### 3.3. `components/DrinkCard.tsx` (`cfcard`)
+<details>
+<summary><strong>📌 3.3. <code>components/DrinkCard.tsx</code> (<code>cfcard</code>)</strong></summary>
 
 ```tsx
 import React from 'react';
@@ -271,9 +293,10 @@ const styles = StyleSheet.create({
 export default React.memo(DrinkCard);
 ```
 
----
+</details>
 
-### 3.4. `store.ts` (`cfstore` — có tăng/giảm số lượng, không thêm trùng)
+<details>
+<summary><strong>📌 3.4. <code>store.ts</code> (<code>cfstore</code> — có tăng/giảm số lượng, không thêm trùng)</strong></summary>
 
 ```ts
 import { configureStore, createSlice, PayloadAction } from '@reduxjs/toolkit';
@@ -341,9 +364,10 @@ export const selectCartTotal = (state: RootState) =>
   state.cart.items.reduce((sum, item) => sum + item.price * item.qty, 0);
 ```
 
----
+</details>
 
-### 3.5. `App.tsx` — Full Câu 1–10 + Lọc danh mục + Sắp xếp + Tăng/Giảm SL (`cfapp`)
+<details>
+<summary><strong>📌 3.5. <code>App.tsx</code> — Full Câu 1–10 + Lọc danh mục + Sắp xếp + Tăng/Giảm SL (<code>cfapp</code>)</strong></summary>
 
 ```tsx
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
@@ -669,7 +693,9 @@ const styles = StyleSheet.create({
 });
 ```
 
----
+</details>
+
+<a id="m4"></a>
 
 ## 4. Checklist đối chiếu 10 câu chấm điểm
 
@@ -685,6 +711,8 @@ const styles = StyleSheet.create({
 - **Câu 10 (1đ):** `selectCartCount`, `selectCartTotal`, nút `"Giỏ hàng (N)"` ở `Home`, màn `Cart` hiện danh sách hoặc `"Giỏ hàng trống."` và `"Tổng: 87.000đ"`.
 
 ---
+
+<a id="m5"></a>
 
 ## 5. Cách xoay sở nhanh khi đề thi thật đổi chủ đề / thêm yêu cầu
 
@@ -702,7 +730,8 @@ const styles = StyleSheet.create({
 5. **Đề nâng cấp Giỏ hàng có số lượng `+` / `-`:** Dùng `rnqty` thay cho `cfstore`.
 6. **Đề thêm chức năng thêm item mới:** Dùng `rnadd`.
 
-### 5.1. Đề đổi chủ đề (VD: Cafe → Book / Movie / Phone / Course)
+<details>
+<summary><strong>📌 5.1. Đề đổi chủ đề (VD: Cafe → Book / Movie / Phone / Course)</strong></summary>
 
 1. Vẫn bung bộ `cfdata` → `cfcard` → `cfstore` → `cfapp` như bình thường.
 2. Trong từng file, bấm `Ctrl + H` (Find & Replace), bật nút **`Aa` (Match Case)** rồi Replace All theo đúng thứ tự:
@@ -713,9 +742,10 @@ const styles = StyleSheet.create({
 3. Đổi tên file nếu đề bắt buộc (VD: `data/books.ts`, `components/BookCard.tsx`) và sửa lại dòng `import` trong `App.tsx`, `store.ts`, `BookCard.tsx`.
 4. Đổi tên trường nếu đề khác (VD: `category` → `author` hoặc `genre`, `price` → `year`).
 
----
+</details>
 
-### 5.2. Đề yêu cầu gọi API thay vì mảng tĩnh (`rnfetch`)
+<details>
+<summary><strong>📌 5.2. Đề yêu cầu gọi API thay vì mảng tĩnh (<code>rnfetch</code>)</strong></summary>
 
 - **Vị trí:** Trong `HomeScreen` (`App.tsx`), **xóa** đoạn `useEffect(() => { loadDrinks()... })` và `handleRefresh`, thay bằng `rnfetch`:
 
@@ -772,9 +802,10 @@ useEffect(() => { fetchData(); }, [fetchData]);
 )}
 ```
 
----
+</details>
 
-### 5.3. Đề thêm lọc theo danh mục (`rnfilter`)
+<details>
+<summary><strong>📌 5.3. Đề thêm lọc theo danh mục (<code>rnfilter</code>)</strong></summary>
 
 - **Bước 1 (Logic):** Trong `HomeScreen`, thay đoạn `const filtered = useMemo(...)` hiện có bằng `rnfilter`:
 
@@ -820,9 +851,10 @@ const filtered = useMemo(() => {
 
 - **Luồng dữ liệu:** `drinks` (từ `data/drinks.ts` hoặc API) → tự rút ra danh sách `categories` (`['Tất cả', 'Cà phê', 'Trà', ...]`) → bấm nút nào thì `setCategory(c)` → `filtered` tự lọc lại → `FlatList` đang dùng `data={filtered}` sẽ tự cập nhật UI ngay.
 
----
+</details>
 
-### 5.4. Đề thêm sắp xếp tăng/giảm theo giá hoặc rating (`rnsort`)
+<details>
+<summary><strong>📌 5.4. Đề thêm sắp xếp tăng/giảm theo giá hoặc rating (<code>rnsort</code>)</strong></summary>
 
 - **Bước 1 (Logic):** Trong `HomeScreen`, dán `rnsort` ngay dưới `filtered`:
 
@@ -846,9 +878,10 @@ const sorted = useMemo(
 </TouchableOpacity>
 ```
 
----
+</details>
 
-### 5.5. Đề đổi Giỏ hàng thành Yêu thích / Watchlist (`rnfav` + `rnfavui`)
+<details>
+<summary><strong>📌 5.5. Đề đổi Giỏ hàng thành Yêu thích / Watchlist (<code>rnfav</code> + <code>rnfavui</code>)</strong></summary>
 
 - **Bước 1 (`store.ts`):** Xóa hết `store.ts` cũ, gõ `rnfav` + `Tab` (đặt tên slice là `favorite` hoặc `watchlist`).
 - **Bước 2 (UI ở `DetailScreen` — dùng `rnfavui`):**
@@ -899,9 +932,10 @@ function FavoriteScreen() {
 }
 ```
 
----
+</details>
 
-### 5.6. Đề nâng cấp Giỏ hàng có số lượng `+` / `-` (`rnqty`)
+<details>
+<summary><strong>📌 5.6. Đề nâng cấp Giỏ hàng có số lượng <code>+</code> / <code>-</code> (<code>rnqty</code>)</strong></summary>
 
 - **Bước 1 (`store.ts`):** Xóa `store.ts` cũ, gõ `rnqty` + `Tab` (tự có `addToCart`, `decreaseQty`, `removeFromCart`, `selectCartCount`, `selectCartTotal`).
 - **Bước 2 (`DetailScreen`):** Nút `"Thêm vào giỏ"` chỉ cần gọi `dispatch(addToCart(drink))` (bấm nhiều lần sẽ tự tăng `qty`).
@@ -932,9 +966,10 @@ renderItem={({ item }) => (
 )}
 ```
 
----
+</details>
 
-### 5.7. Đề yêu cầu Form thêm item mới (`rnadd`)
+<details>
+<summary><strong>📌 5.7. Đề yêu cầu Form thêm item mới (<code>rnadd</code>)</strong></summary>
 
 - **Bước 1 (Logic):** Dán `rnadd` vào `HomeScreen`:
 
@@ -989,15 +1024,16 @@ const handleAdd = () => {
 </View>
 ```
 
----
+</details>
+
+<a id="m6"></a>
 
 ## 6. Code riêng từng câu để copy-paste & chụp ảnh (Câu 1 → Câu 10)
 
 > Mỗi câu dưới đây là code `App.tsx` đúng riêng tới câu đó — dán vào chạy, chụp ảnh toàn màn hình (có ngày giờ) rồi sang câu tiếp theo.
 
----
-
-### Câu 1: Giao diện & Cấu trúc (`App.tsx`)
+<details>
+<summary><strong>📌 Câu 1: Giao diện & Cấu trúc (<code>App.tsx</code>)</strong></summary>
 
 ```tsx
 import React from 'react';
@@ -1024,9 +1060,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 1:** Màn hình hiện tiêu đề `"Cafe Menu"`.
 
----
+</details>
 
-### Câu 2: Hiển thị danh sách đồ uống + `ActivityIndicator`
+<details>
+<summary><strong>📌 Câu 2: Hiển thị danh sách đồ uống + <code>ActivityIndicator</code></strong></summary>
 
 1. Tạo file `data/drinks.ts` và dán:
 
@@ -1120,9 +1157,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 2:** Danh sách 9 đồ uống có tên, điểm đánh giá và `✅` / `❌`.
 
----
+</details>
 
-### Câu 3: Component `DrinkCard` + nhấn hiện `"Đã chọn: ..."`
+<details>
+<summary><strong>📌 Câu 3: Component <code>DrinkCard</code> + nhấn hiện <code>"Đã chọn: ..."</code></strong></summary>
 
 1. Tạo file `components/DrinkCard.tsx` và dán:
 
@@ -1291,9 +1329,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 3:** Bấm vào 1 món → chụp thấy `DrinkCard` đầy đủ ảnh/tên/danh mục/giá/⭐/`✅` và dòng `"Đã chọn: ..."`.
 
----
+</details>
 
-### Câu 4: Variant của `DrinkCard` (`layout="row"` & `layout="tile"`)
+<details>
+<summary><strong>📌 Câu 4: Variant của <code>DrinkCard</code> (<code>layout="row"</code> & <code>layout="tile"</code>)</strong></summary>
 
 Giữ nguyên `components/DrinkCard.tsx` (đã có đủ 2 variant `row` và `tile`). Dán vào `App.tsx` để test thử `layout="tile"` (chỉ đổi `layout="tile"` + `numColumns={2}`):
 
@@ -1363,9 +1402,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 4:** Thấy thẻ dạng `tile` (ảnh vuông, nhãn ⭐ đè góc ảnh, tên 1 dòng, đã ẩn danh mục).
 
----
+</details>
 
-### Câu 5: Chuyển đổi 1 cột / 2 cột bằng Switch `"Dạng lưới"`
+<details>
+<summary><strong>📌 Câu 5: Chuyển đổi 1 cột / 2 cột bằng Switch <code>"Dạng lưới"</code></strong></summary>
 
 Dán vào `App.tsx`:
 
@@ -1447,9 +1487,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 5:** Bật Switch `"Dạng lưới"`, cuộn xuống cuối thấy món thứ 9 không bị kéo giãn hết chiều ngang.
 
----
+</details>
 
-### Câu 6: Refresh danh sách (`RefreshControl` + nút `"Làm mới"`)
+<details>
+<summary><strong>📌 Câu 6: Refresh danh sách (<code>RefreshControl</code> + nút <code>"Làm mới"</code>)</strong></summary>
 
 Dán vào `App.tsx`:
 
@@ -1550,9 +1591,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 6:** Bật 2 cột, bấm nút `"Làm mới"` → chụp sau khi refresh vẫn giữ nguyên chế độ 2 cột.
 
----
+</details>
 
-### Câu 7: Tìm kiếm đồ uống + nút `"Xóa"` + `ListEmptyComponent` (`cfapp37`)
+<details>
+<summary><strong>📌 Câu 7: Tìm kiếm đồ uống + nút <code>"Xóa"</code> + <code>ListEmptyComponent</code> (<code>cfapp37</code>)</strong></summary>
 
 Dán vào `App.tsx` (hoặc gõ `cfapp37`):
 
@@ -1683,9 +1725,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 7:** Gõ `"trà"` (chụp lọc), gõ `"xyz"` (chụp `"Không tìm thấy đồ uống."`), bấm `"Xóa"` (chụp đủ 9 món).
 
----
+</details>
 
-### Câu 8: Điều hướng React Navigation (`Home` ↔ `Detail`)
+<details>
+<summary><strong>📌 Câu 8: Điều hướng React Navigation (<code>Home</code> ↔ <code>Detail</code>)</strong></summary>
 
 Dán vào `App.tsx` (chưa cần `store.ts`):
 
@@ -1853,9 +1896,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 8:** Bấm 1 món → chụp màn `Detail` đủ 6 thông tin → bấm nút Back quay về `Home` (vẫn còn `"Đã chọn: ..."`).
 
----
+</details>
 
-### Câu 9: Redux Toolkit (`Provider` + nút `"Thêm vào giỏ"` ↔ `"Xóa khỏi giỏ"`)
+<details>
+<summary><strong>📌 Câu 9: Redux Toolkit (<code>Provider</code> + nút <code>"Thêm vào giỏ"</code> ↔ <code>"Xóa khỏi giỏ"</code>)</strong></summary>
 
 1. Tạo file `store.ts` và dán:
 
@@ -2114,9 +2158,10 @@ const styles = StyleSheet.create({
 
 📸 **Chụp Câu 9:** Vào `Detail`, bấm `"Thêm vào giỏ"` → chụp nút đổi thành `"Xóa khỏi giỏ"`.
 
----
+</details>
 
-### Câu 10: Giỏ hàng & Selector (`selectCartCount`, `selectCartTotal`)
+<details>
+<summary><strong>📌 Câu 10: Giỏ hàng & Selector (<code>selectCartCount</code>, <code>selectCartTotal</code>)</strong></summary>
 
 Dán vào `App.tsx`:
 
@@ -2380,3 +2425,6 @@ const styles = StyleSheet.create({
 1. Ở `Home` thấy nút `"Giỏ hàng (N)"` tự tăng khi thêm món.
 2. Bấm vào `"Giỏ hàng (N)"` → chụp màn `Cart` hiện danh sách món + dòng `"Tổng: ...đ"`.
 3. Xóa hết món → chụp dòng `"Giỏ hàng trống."`.
+
+</details>
+
