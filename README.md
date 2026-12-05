@@ -1,312 +1,2382 @@
-# React Native + TypeScript Snippets for VS Code
+# Cafe Menu App — Bộ Snippet & Code Copy-Paste (Expo Snack / VS Code)
 
-Bộ snippet giúp viết nhanh **React Native + TypeScript (TSX)** trong VS Code, hướng đến các bài thực hành Expo/Snack: giao diện, Hooks, gọi API, FlatList, tìm kiếm/lọc, giỏ hàng và Movie Watchlist.
+Đáp ứng trọn vẹn **10/10 câu** theo đề thi cuối kỳ **Lập trình thiết bị di động (DHKTPM19BTT)** — ngắn gọn, không cầu kỳ, chạy mượt ở chế độ **Web** trên [https://snack.expo.dev/](https://snack.expo.dev/) và VS Code.
 
-> **Lưu ý:** Đây là bộ **mẫu code được chèn vào editor**, không phải thư viện React Native, không tự chạy ứng dụng và không thay thế việc cài các dependency trong dự án.
+---
 
-## 1. Yêu cầu
+## 1. Bảng Prefix Snippet (VS Code)
 
-- **VS Code** (phiên bản hiện hành).
-- Để **sử dụng snippets:** không cần Node.js, Expo hay Android Studio.
-- Để **đóng gói `.vsix`:** cần Node.js + npm và công cụ `@vscode/vsce`.
-- Để **chạy đoạn code React Native:** cần một dự án React Native/Expo với dependency tương ứng.
+Gõ prefix rồi nhấn `Tab` (hoặc `Ctrl + Space` nếu chưa hiện gợi ý). Hỗ trợ cả `.ts`, `.tsx`, `.js`, `.jsx`, `.json`.
 
-## 2. Cài extension từ file `.vsix`
+### A. Bộ Snippet theo đề mẫu Cafe Menu (`cf...`)
 
-### Cách 1: Cài qua giao diện VS Code
+| Prefix      | File đích                  | Nội dung                                                                                                        |
+| ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `cfpkg`   | `package.json`             | 6 dependencies cần thiết cho Expo Snack                                                                        |
+| `cfdata`  | `data/drinks.ts`           | Kiểu `Drink`, 9 đồ uống `DRINKS` (số lẻ, có món hết hàng), `loadDrinks()` 800ms, `formatPrice` |
+| `cfcard`  | `components/DrinkCard.tsx` | `DrinkCard` (`row` / `tile`), `StyleSheet` mảng, `React.memo`                                         |
+| `cfstore` | `store.ts`                 | Redux Toolkit `cartSlice` (không thêm trùng), `store`, `selectCartCount`, `selectCartTotal`           |
+| `cfapp`   | `App.tsx`                  | **Full Câu 1–10** (`Home`, `Detail`, `Cart`, Navigation, Redux)                                    |
+| `cfapp12` | `App.tsx`                  | *(Tùy chọn)* Mốc **Câu 1–2** để chụp ảnh minh chứng trước                                    |
+| `cfapp37` | `App.tsx`                  | *(Tùy chọn)* Mốc **Câu 3–7** (chưa có Navigation/Redux) để chụp ảnh minh chứng               |
 
-1. Mở **VS Code**.
-2. Nhấn `Cmd + Shift + P` (macOS) hoặc `Ctrl + Shift + P` (Windows/Linux).
-3. Gõ **Extensions: Install from VSIX...**.
-4. Chọn file `.vsix` đã được build.
-5. Mở file `App.tsx`, nhập `rnflatlist` và nhấn `Tab`/`Enter` để kiểm tra.
+### B. Bộ Snippet chung chung để tự lắp ghép khi đề đổi yêu cầu (`rn...`)
 
-### Cách 2: Cài qua terminal
+Các snippet này có sẵn **Tabstop** — gõ prefix + `Tab`, sửa tên rồi bấm `Tab` để nhảy sang chỗ tiếp theo:
 
-```bash
-code --install-extension ./ten-extension-1.0.0.vsix
-```
+| Prefix       | Dùng khi đề yêu cầu (đều có sẵn **Logic + UI**)                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `rnfetch`  | Đọc dữ liệu từ **API (`fetch`)** + UI `loading`, lỗi, nút `Thử lại`, `FlatList`                         |
+| `rnfilter` | **Lọc theo danh mục** (`Tất cả`, `Cà phê`, `Trà`...) + UI hàng nút bấm chọn category                    |
+| `rnsort`   | **Sắp xếp tăng/giảm** theo giá hoặc rating + UI nút bấm đổi chiều                                             |
+| `rnfav`    | Redux Store cho **Yêu thích / Watchlist** (`store.ts`: `toggleItem`, `addItem`, `removeItem`, selectors)       |
+| `rnfavui`  | UI nút **Yêu thích** ở `DetailScreen` + màn hình `FavoriteScreen` đầy đủ (dùng kèm `rnfav`)            |
+| `rnqty`    | Redux Store **Giỏ hàng có số lượng (`+` / `-`)** (`store.ts`, tự xóa khi về 0)                            |
+| `rnqtyui`  | UI màn hình `CartScreen` có nút **`-` / `+`** số lượng + tổng tiền (dùng kèm `rnqty`)                 |
+| `rncard`   | Component **Card tổng quát** (`row`/`tile` + `React.memo`), nhấn `Tab` để đổi `Item` → tên model mới |
+| `rnnav`    | Khung **React Navigation** (`NavigationContainer` + `createNativeStackNavigator`)                                    |
+| `rnadd`    | **Form thêm mới item** vào danh sách state + UI `TextInput` & nút `Thêm` (CRUD)                                |
 
-> Thay tên file bằng **đúng tên file `.vsix` thực tế**. Nếu lệnh `code` chưa hoạt động trên macOS: mở Command Palette → **Shell Command: Install 'code' command in PATH** (nếu tùy chọn này có sẵn) rồi mở lại terminal.
+---
 
-Cài lại sau khi cập nhật:
-
-```bash
-code --install-extension ./ten-extension-1.0.1.vsix --force
-```
-
-## 3. Sử dụng snippet trong VS Code
-
-1. Mở một file `.tsx` (khuyến nghị), ví dụ `App.tsx`.
-2. Gõ prefix, chẳng hạn `rnfetch` hoặc `rnflatlist`.
-3. Chọn gợi ý snippet rồi nhấn `Tab` hoặc `Enter`.
-4. Thay các placeholder và biến cho đúng yêu cầu đề bài; nhấn `Tab` để chuyển giữa các điểm cần điền.
-5. Nếu không thấy gợi ý, thử `Ctrl + Space` (Trigger Suggest).
-
-Ví dụ:
+## 2. Cấu trúc thư mục & Cách chạy nhanh trên `https://snack.expo.dev/`
 
 ```text
-rnflatlist + Tab  →  sinh khung FlatList
-rnsearch + Tab    →  sinh logic tìm kiếm
-rncartadd + Tab   →  sinh logic thêm vào giỏ
+cafe-menu-app/
+├── package.json              ← Thêm 6 thư viện (cfpkg)
+├── App.tsx                   ← Màn hình Home, Detail, Cart + Navigation + Provider (cfapp)
+├── store.ts                  ← Redux Toolkit cartSlice, store, selectors (cfstore)
+├── data/
+│   └── drinks.ts             ← Kiểu Drink, mảng 9 món DRINKS, loadDrinks() (cfdata)
+└── components/
+    └── DrinkCard.tsx         ← Card hiển thị đồ uống layout row/tile + React.memo (cfcard)
 ```
 
-**Phân biệt:** `rnapp`, `rnmoviefull`, `rnmoviecardfull` là mẫu file/khối lớn; không bung chúng vào giữa một component đã có. Các mẫu như `rninput`, `rnfilter` cần đặt đúng vị trí và phải có các import/state cần thiết.
+### Các bước chạy trên Expo Snack (Copy-Paste là chạy)
 
-### Dùng với Expo Snack
+1. Mở [https://snack.expo.dev/](https://snack.expo.dev/) (không cần đăng nhập), chuyển preview bên phải sang tab **Web**.
+2. Mở `package.json`, thêm 6 thư viện ở mục **3.1** vào `"dependencies"` (hoặc khi paste code xong, bấm nút **Add dependency** ở thanh báo đỏ phía dưới).
+3. Tạo 3 file mới theo đúng cấu trúc trên (bấm dấu `+` bên thanh Project):
+   - `data/drinks.ts`
+   - `components/DrinkCard.tsx`
+   - `store.ts`
+4. Copy-paste code từ **Mục 3** bên dưới vào từng file tương ứng và `App.tsx` → **Chạy luôn 10/10 câu**.
 
-Website [snack.expo.dev](https://snack.expo.dev/) **không tự cài extension VS Code**. Hãy bung snippet trong VS Code, chỉnh sửa xong rồi copy code sang `App.tsx` hoặc các file tương ứng trên Snack.
+### Các lệnh tạo & chạy dự án trên VS Code (localhost Web)
 
-`Alert.alert()` chủ yếu hoạt động trên iOS/Android; hành vi trên Snack Web có thể khác. File Jest test có thể được viết trên Snack nhưng Snack không phải môi trường chạy Jest.
+#### Windows (PowerShell — khuyên dùng)
 
-## 4. Danh mục prefix hiện có
+```powershell
+# (Chỉ chạy dòng này nếu PowerShell báo lỗi "running scripts is disabled")
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
-File `react-native.code-snippets` được kiểm tra chứa **56 snippet**. Danh mục dưới đây phản ánh đúng file đó.
+# 1. Tạo dự án Expo + TypeScript
+npx create-expo-app@latest cafe-menu-app --template blank-typescript
+cd cafe-menu-app
 
-### Khởi tạo và Hooks
+# 2. Cài toàn bộ thư viện cần thiết (Navigation, Redux Toolkit, SafeArea, Web)
+npx expo install react-native-safe-area-context react-native-screens @react-navigation/native @react-navigation/native-stack @reduxjs/toolkit react-redux react-dom react-native-web @expo/metro-runtime
 
-| Prefix | Mục đích |
-|---|---|
-| `rnimport` | Import React Native thường dùng |
-| `rnapp` | Khung App cơ bản |
-| `rnsafe` | SafeAreaProvider / SafeAreaView |
-| `hook_usestate` | State có TypeScript |
-| `rnstatearray` | State cho mảng dữ liệu |
-| `hook_useeffect` | useEffect khi mount |
-| `hook_usememo` | useMemo |
-| `hook_usecallback` | useCallback |
-| `rnref` | useRef cho TextInput |
-| `rnreducer` | useReducer |
-| `rncontext` | Context API |
-| `rnnavtypes` | Type cho navigation |
+# 3. Tạo sẵn các thư mục & file
+mkdir data, components
+New-Item data\drinks.ts, components\DrinkCard.tsx, store.ts -ItemType File
 
-### Giao diện React Native
-
-| Prefix | Mục đích |
-|---|---|
-| `rnview` | View + Text |
-| `rnrow` | Bố cục hàng ngang |
-| `rncenter` | Căn giữa |
-| `rninput` | TextInput |
-| `rnbutton` | Pressable |
-| `rnswitch` | Switch |
-| `rnimage` | Image từ URL |
-| `rnflatlist` | FlatList có type |
-| `rngrid` | Chuyển List/Grid |
-| `rnempty` | ListEmptyComponent |
-| `rnstyles` | StyleSheet |
-| `rncard` | Card component có memo |
-
-### API, danh sách, sự kiện
-
-| Prefix | Mục đích |
-|---|---|
-| `rnfetch` | GET API + loading/error |
-| `rnfetchfn` | Hàm fetch cơ bản |
-| `rnloadingui` | UI loading/error/retry |
-| `rnrefresh` | Pull to refresh |
-| `rnalert` | Alert xem chi tiết |
-| `rnconfirm` | Alert xác nhận xóa |
-| `rnadd` | Thêm item vào state |
-| `rndelete` | Xóa item khỏi state |
-| `rntoggle` | Đổi trạng thái item |
-| `rnsearch` | Tìm kiếm |
-| `rnfilter` | Lọc boolean |
-| `rnsearchfilter` | Kết hợp search + filter |
-| `rnpagination` | Phân trang local |
-| `rnform` | State form |
-| `rntype` | TypeScript item type |
-| `rncallbackdetail` | useCallback xem chi tiết |
-| `rncallbackdelete` | useCallback xóa |
-| `rnpost` | HTTP POST |
-| `rnapidelete` | HTTP DELETE |
-| `rnpatch` | HTTP PATCH |
-
-### Giỏ hàng và bài Movie
-
-| Prefix | Mục đích |
-|---|---|
-| `rncarttype` | Kiểu Product, CartItem |
-| `rncartstate` | State giỏ hàng |
-| `rncartadd` | Thêm/trùng thì tăng số lượng |
-| `rncartinc` | Tăng số lượng |
-| `rncartdec` | Giảm số lượng |
-| `rncartremove` | Xóa khỏi giỏ |
-| `rncarttotal` | Tổng số lượng/tổng tiền |
-| `rncartrow` | Một dòng giỏ hàng |
-| `rncartapp` | Mẫu màn hình giỏ hàng |
-| `rnmovie` | Khung bài Movie Watchlist |
-| `rnmoviefull` | App.tsx Movie + API + Search + Cart |
-| `rnmoviecardfull` | MovieCard.tsx tương ứng |
-
-### Jest test (mẫu bổ sung riêng)
-
-Prefix `rntestcard` đã được cung cấp dưới dạng JSON trong cuộc trò chuyện, nhưng **chưa có trong file 56 snippets hiện tại**. Muốn dùng trong bản phát hành, cần dán snippet đó vào file nguồn của extension trước khi build. Mẫu này kiểm thử render, `layout="row"/"tile"`, `isShowing` và `fireEvent.press` theo **component MovieCard của đề test**, không khớp tự động với MovieCard cũ dùng `gridMode` và `onDetail`.
-
-## 5. Cấu trúc dự án extension để build `.vsix`
-
-Nếu hiện bạn mới có **một file** `react-native.code-snippets` (User Snippets), thì **chưa thể** dùng `vsce package` trực tiếp. Hãy tạo cấu trúc extension như sau:
-
-```text
-react-native-snippets-extension/
-├── package.json
-├── README.md
-├── snippets/
-│   └── react-native.code-snippets
-└── .vscodeignore        # tùy chọn
+# 4. Mở VS Code, bung snippet (cfdata, cfcard, cfstore, cfapp) rồi chạy Web
+code .
+npx expo start --web
 ```
 
-Chép file snippet hiện tại vào `snippets/react-native.code-snippets` và tạo `package.json` mẫu:
+#### Windows (CMD / Command Prompt)
+
+```cmd
+npx create-expo-app@latest cafe-menu-app --template blank-typescript
+cd cafe-menu-app
+npx expo install react-native-safe-area-context react-native-screens @react-navigation/native @react-navigation/native-stack @reduxjs/toolkit react-redux react-dom react-native-web @expo/metro-runtime
+mkdir data components
+type nul > data\drinks.ts
+type nul > components\DrinkCard.tsx
+type nul > store.ts
+code .
+npx expo start --web
+```
+
+#### macOS / Linux / Git Bash
+
+```bash
+npx create-expo-app@latest cafe-menu-app --template blank-typescript
+cd cafe-menu-app
+npx expo install react-native-safe-area-context react-native-screens @react-navigation/native @react-navigation/native-stack @reduxjs/toolkit react-redux react-dom react-native-web @expo/metro-runtime
+mkdir -p data components && touch data/drinks.ts components/DrinkCard.tsx store.ts
+code .
+npx expo start --web
+```
+
+> Nếu gặp lỗi cache khi đổi thư viện, chạy `npx expo start --web -c` để xóa cache Metro.
+
+> **Mẹo chụp hình minh chứng từng câu:** Nếu cần chụp tiến độ từ đầu, dùng `cfapp12` (chụp Câu 1–2) → `cfapp37` (chụp Câu 3–7) → `cfapp` (chụp Câu 8–10).
+
+---
+
+## 3. Code đầy đủ để Copy-Paste (Phòng khi Snippet không chạy)
+
+### 3.1. `package.json` (thêm vào `"dependencies"`)
 
 ```json
-{
-  "name": "react-native-exam-snippets",
-  "displayName": "React Native Exam Snippets",
-  "description": "React Native and TypeScript snippets for Expo practice",
-  "version": "1.0.0",
-  "publisher": "your-publisher-id",
-  "engines": {
-    "vscode": "^1.85.0"
-  },
-  "categories": ["Snippets"],
-  "contributes": {
-    "snippets": [
-      {
-        "language": "typescriptreact",
-        "path": "./snippets/react-native.code-snippets"
-      },
-      {
-        "language": "javascriptreact",
-        "path": "./snippets/react-native.code-snippets"
-      }
-    ]
-  }
-}
-```
-
-**Giải thích:** `typescriptreact` áp dụng cho `.tsx`, `javascriptreact` cho `.jsx`. Các đoạn có `type`, generic TypeScript và annotation chỉ có thể dùng đúng trong `.tsx` nếu chưa điều chỉnh. `your-publisher-id` là ví dụ: thay bằng publisher ID của bạn nếu dự định công bố extension; không dùng nhầm ID của người khác.
-
-Nếu extension của bạn **đã có `package.json`**, hãy giữ các trường đang dùng và đảm bảo `contributes.snippets` trỏ đến **đường dẫn file thực tế**, không thay toàn bộ package tùy tiện.
-
-## 6. Build extension thành `.vsix`
-
-Mở terminal **tại thư mục gốc có `package.json`**:
-
-```bash
-npm install -g @vscode/vsce
-vsce package
-```
-
-Hoặc không cần cài global:
-
-```bash
-npx @vscode/vsce package
-```
-
-Khi thành công, thư mục sẽ xuất hiện một file tương tự:
-
-```text
-react-native-exam-snippets-1.0.0.vsix
-```
-
-> Đây là **ví dụ**; tên thật lấy từ `name` + `version` trong `package.json`. Nếu công cụ hỏi về publisher, license, README, repository hay cảnh báo khi đóng gói, hãy đọc cảnh báo và bổ sung metadata hoặc xử lý theo đúng dự án, không tự tắt kiểm tra bảo mật để build cho qua.
-
-### Kiểm tra nội dung gói
-
-```bash
-vsce ls
-```
-
-Kiểm tra `snippets/react-native.code-snippets`, `package.json`, `README.md` có được đưa vào gói. Sau đó cài file `.vsix` vào VS Code và thử prefix.
-
-### Đóng gói phiên bản mới
-
-1. Sửa file JSON snippet.
-2. Đảm bảo JSON hợp lệ.
-3. Tăng `version` trong `package.json`, ví dụ từ `1.0.0` thành `1.0.1`.
-4. Chạy lại `vsce package`.
-5. Cài `.vsix` mới và test.
-
-Không cần chạy `expo build` hay `eas build`: đó là lệnh build **ứng dụng mobile**, không phải đóng gói VS Code extension.
-
-## 7. Kiểm tra JSON snippet trước khi build
-
-Chạy ở thư mục extension:
-
-```bash
-node -e "const fs=require('fs'); const p='snippets/react-native.code-snippets'; const data=JSON.parse(fs.readFileSync(p,'utf8')); console.log('Valid JSON:',Object.keys(data).length,'snippets');"
-```
-
-Nếu file có comment kiểu JSONC, lệnh `JSON.parse` không hỗ trợ comment; hãy dùng cấu trúc JSON thuần hoặc kiểm tra trong VS Code trước khi đóng gói.
-
-**Thêm snippet mới**: đặt một object cùng cấp với các snippet hiện có, thêm dấu phẩy giữa các object và đảm bảo không trùng key. Prefix có thể khác key, nhưng nên ngắn và dễ nhớ.
-
-## 8. Cách kiểm tra extension sau khi cài
-
-- Mở file `App.tsx` → gõ `rnflatlist`, `rnfetch` hoặc `rnsearch` → gợi ý phải xuất hiện.
-- Gõ `rnmoviefull` trong file `.tsx` rỗng → sinh khung `App.tsx`.
-- Tạo `components/MovieCard.tsx` → gõ `rnmoviecardfull` → sinh component.
-- Kiểm tra đường dẫn import giữa hai file.
-- Nếu đã tự thêm `rntestcard`, gõ prefix trong `__tests__/MovieCard.test.tsx` để kiểm tra.
-- Mở lại file `.tsx`, dùng `Ctrl + Space` nếu IntelliSense chưa tự bật.
-
-## 9. Sửa lỗi thường gặp
-
-| Hiện tượng | Cách xử lý |
-|---|---|
-| `vsce: command not found` | Dùng `npx @vscode/vsce package` hoặc cài `@vscode/vsce` global |
-| Không có `package.json` | Bạn đang ở sai thư mục hoặc mới chỉ có User Snippets; tạo extension như mục 5 |
-| `Missing publisher` / cảnh báo metadata | Bổ sung trường `publisher` và các metadata theo thông báo; không tự nhận publisher người khác |
-| Extension cài được nhưng không thấy snippets | Kiểm tra `contributes.snippets.path`, loại file `.tsx` và thử `Ctrl + Space` |
-| Prefix không xuất hiện trong VSIX mới | Xác nhận đã thêm vào **file được đóng gói**, tăng version và cài lại VSIX |
-| Gõ `React.memo` báo `React doesn't exist` | `import React from 'react'` hoặc dùng `import { memo } from 'react'` rồi gọi `memo(...)` |
-| Code web báo lỗi với React Native | Không dùng `div`, `input`, `button`, `document`, `localStorage` như trong ReactDOM |
-| `Alert.alert()` không mở trên Snack Web | Thử trên iOS/Android; môi trường Web không hỗ trợ như native |
-| Fetch API lỗi | Kiểm tra URL, quyền truy cập mạng, trạng thái `res.ok`, cấu trúc JSON trả về |
-| `FlatList` đổi cột lỗi | Dùng `key={gridMode ? 'grid' : 'list'}` cùng `numColumns` |
-| `rntestcard` không chạy trong Snack | Jest chạy trong môi trường test đã cấu hình, không chạy trực tiếp trong Snack |
-
-## 10. Lưu ý khi dùng cho bài thi
-
-- Đọc kỹ đề, đặc biệt **tên field**, **props**, **API URL** và **định dạng dữ liệu**.
-- Snippet là khung tham khảo; không đảm bảo khớp mọi đề. Ví dụ `MovieCard` có thể dùng `layout`, `genre`, `isShowing`, `onSelect`, khác với phiên bản `gridMode`/`onDetail`/`onAddToCart`.
-- `rnmoviefull` dùng giỏ hàng local với **giá giả định 100.000đ/phim**, không phải flow thanh toán thật.
-- Thêm/xóa movie trong ví dụ là **state local**; pull-to-refresh sẽ tải lại API.
-- File test Jest phải tương ứng với component thực tế và cấu hình test khi có môi trường chạy.
-- **Chỉ sử dụng snippets/extension trong giờ thi nếu được giảng viên cho phép**.
-
-## 11. Quy trình ngắn gọn
-
-```text
-Sửa snippets JSON
-    ↓
-Kiểm tra JSON và prefix
-    ↓
-Tăng package.json version
-    ↓
-npx @vscode/vsce package
-    ↓
-Cài .vsix vào VS Code
-    ↓
-Mở .tsx → gõ prefix → Tab
-    ↓
-Kiểm tra code sinh ra, sửa theo đề
+"@react-navigation/native": "*",
+"@react-navigation/native-stack": "*",
+"react-native-screens": "*",
+"react-native-safe-area-context": "*",
+"@reduxjs/toolkit": "*",
+"react-redux": "*"
 ```
 
 ---
 
-**Phân biệt hai việc:** `vsce package` → build **VS Code extension (.vsix)**; `eas build` → build **ứng dụng Expo (.apk/.aab/.ipa)**. Đây là hai quy trình độc lập.
+### 3.2. `data/drinks.ts` (`cfdata`)
 
+```ts
+// Kiểu dữ liệu cho 1 đồ uống
+export interface Drink {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  rating: number;
+  image: string;
+  isAvailable: boolean;
+}
 
-## Custom Hook fetch data (mới)
+// Hàm định dạng tiền VNĐ (vd: 29000 -> "29.000đ")
+export const formatPrice = (n: number): string =>
+  n.toLocaleString('vi-VN') + 'đ';
 
-Bộ snippet hiện có **58 mẫu** (thêm 2 mẫu):
+// Mảng dữ liệu mẫu: 9 món (số lẻ để test 2 cột) + có món hết hàng (isAvailable: false)
+export const DRINKS: Drink[] = [
+  { id: '1', name: 'Cà phê sữa đá', category: 'Cà phê', price: 29000, rating: 9.2, image: 'https://picsum.photos/seed/cafe1/300/300', isAvailable: true },
+  { id: '2', name: 'Bạc xỉu', category: 'Cà phê', price: 32000, rating: 8.8, image: 'https://picsum.photos/seed/cafe2/300/300', isAvailable: true },
+  { id: '3', name: 'Americano đá', category: 'Cà phê', price: 35000, rating: 8.4, image: 'https://picsum.photos/seed/cafe3/300/300', isAvailable: true },
+  { id: '4', name: 'Latte nóng', category: 'Cà phê', price: 45000, rating: 9.0, image: 'https://picsum.photos/seed/cafe4/300/300', isAvailable: false },
+  { id: '5', name: 'Trà đào cam sả', category: 'Trà', price: 42000, rating: 9.5, image: 'https://picsum.photos/seed/cafe5/300/300', isAvailable: true },
+  { id: '6', name: 'Trà vải hoa hồng', category: 'Trà', price: 40000, rating: 8.7, image: 'https://picsum.photos/seed/cafe6/300/300', isAvailable: true },
+  { id: '7', name: 'Matcha đá xay', category: 'Đá xay', price: 52000, rating: 9.1, image: 'https://picsum.photos/seed/cafe7/300/300', isAvailable: true },
+  { id: '8', name: 'Sô-cô-la đá xay', category: 'Đá xay', price: 49000, rating: 8.3, image: 'https://picsum.photos/seed/cafe8/300/300', isAvailable: false },
+  { id: '9', name: 'Nước ép cam tươi', category: 'Nước ép', price: 38000, rating: 8.9, image: 'https://picsum.photos/seed/cafe9/300/300', isAvailable: true },
+];
 
-| Prefix | Nơi dùng | Chức năng |
-| --- | --- | --- |
-| `rnusefetch` | `hooks/useFetch.ts` | Tạo generic hook `useFetch<T>(url)` trả về `data`, `loading`, `error`, `refetch`; có AbortController hủy request khi unmount |
-| `rnusefetchuse` | `App.tsx` | Mẫu gọi `useFetch<Movie[]>(API_URL)` và hiển thị FlatList, loading, retry |
+// Hàm giả lập tải dữ liệu bất đồng bộ sau 800ms
+export const loadDrinks = (): Promise<Drink[]> =>
+  new Promise((resolve) => setTimeout(() => resolve([...DRINKS]), 800));
+```
 
-**Cách dùng:** Tạo thư mục `hooks`, tạo file `useFetch.ts`, gõ `rnusefetch` rồi Tab. Trong `App.tsx`, gõ `rnusefetchuse` ở file thử nghiệm và thay `API_URL`, `Movie` theo đề. Không dán nguyên App mẫu vào App đang có vì sẽ trùng `export default`.
+---
 
-**Lưu ý:** Hook trả về dữ liệu từ API. Nếu bài tập cần thêm/xóa/sửa local, hãy dùng state riêng hoặc mở rộng hook; không gán trực tiếp vào biến `data`. `refetch` sẽ lấy lại dữ liệu từ server.
+### 3.3. `components/DrinkCard.tsx` (`cfcard`)
+
+```tsx
+import React from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { formatPrice } from '../data/drinks';
+
+export interface Drink {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  rating: number;
+  image: string;
+  isAvailable: boolean;
+}
+
+export interface DrinkCardProps {
+  drink: Drink;
+  layout?: 'row' | 'tile';
+  onSelect: (id: string) => void;
+}
+
+const DrinkCard: React.FC<DrinkCardProps> = ({ drink, layout = 'row', onSelect }) => {
+  const isTile = layout === 'tile';
+
+  return (
+    <TouchableOpacity
+      style={[styles.card, isTile && styles.cardTile]}
+      onPress={() => onSelect(drink.id)}
+      activeOpacity={0.7}
+    >
+      {/* Ảnh đồ uống */}
+      <Image source={{ uri: drink.image }} style={[styles.image, isTile && styles.imageTile]} />
+
+      {/* Nhãn điểm đánh giá (đè góc ảnh khi dạng lưới) */}
+      <Text style={[styles.rating, isTile && styles.ratingTile]}>
+        ⭐ {drink.rating.toFixed(1)}
+      </Text>
+
+      {/* Thông tin: Tên, Danh mục (ẩn khi tile), Giá + Trạng thái */}
+      <View style={[styles.info, isTile && styles.infoTile]}>
+        <Text style={styles.name} numberOfLines={isTile ? 1 : undefined}>
+          {drink.name}
+        </Text>
+
+        {!isTile && <Text style={styles.category}>{drink.category}</Text>}
+
+        <View style={styles.bottomRow}>
+          <Text style={styles.price}>{formatPrice(drink.price)}</Text>
+          <Text>{drink.isAvailable ? '✅' : '❌'}</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    width: '100%',
+  },
+  cardTile: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    width: '48.5%',
+    padding: 8,
+  },
+  image: { width: 72, height: 72, borderRadius: 8, backgroundColor: '#eee' },
+  imageTile: { width: '100%', height: undefined, aspectRatio: 1, marginBottom: 8 },
+  info: { flex: 1, marginLeft: 12 },
+  infoTile: { marginLeft: 0 },
+  name: { fontSize: 15, fontWeight: '600', color: '#111' },
+  category: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  bottomRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
+  price: { fontSize: 14, fontWeight: '700', color: '#b45309' },
+  rating: { fontSize: 13, fontWeight: '600', color: '#374151', marginLeft: 8 },
+  ratingTile: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    marginLeft: 0,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    color: '#fff',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+});
+
+export default React.memo(DrinkCard);
+```
+
+---
+
+### 3.4. `store.ts` (`cfstore` — có tăng/giảm số lượng, không thêm trùng)
+
+```ts
+import { configureStore, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Drink } from './data/drinks';
+
+// 1. Kiểu dữ liệu cho món trong giỏ hàng (thêm trường qty số lượng)
+export interface CartItem extends Drink {
+  qty: number;
+}
+
+interface CartState {
+  items: CartItem[];
+}
+
+const initialState: CartState = { items: [] };
+
+// 2. Tạo slice 'cart' quản lý danh sách món trong giỏ
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState,
+  reducers: {
+    // Thêm vào giỏ (chặn thêm trùng theo id)
+    addToCart(state, action: PayloadAction<Drink>) {
+      if (!state.items.some((item) => item.id === action.payload.id)) {
+        state.items.push({ ...action.payload, qty: 1 });
+      }
+    },
+
+    // Xóa hẳn món khỏi giỏ theo id
+    removeFromCart(state, action: PayloadAction<string>) {
+      state.items = state.items.filter((item) => item.id !== action.payload);
+    },
+
+    // Tăng số lượng (+1)
+    increaseQty(state, action: PayloadAction<string>) {
+      const found = state.items.find((item) => item.id === action.payload);
+      if (found) found.qty += 1;
+    },
+
+    // Giảm số lượng (-1, nếu về 0 thì xóa khỏi giỏ)
+    decreaseQty(state, action: PayloadAction<string>) {
+      const found = state.items.find((item) => item.id === action.payload);
+      if (!found) return;
+      if (found.qty > 1) found.qty -= 1;
+      else state.items = state.items.filter((item) => item.id !== action.payload);
+    },
+  },
+});
+
+export const { addToCart, removeFromCart, increaseQty, decreaseQty } = cartSlice.actions;
+
+// 3. Khởi tạo Redux Store
+export const store = configureStore({
+  reducer: { cart: cartSlice.reducer },
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// 4. Selectors: đếm tổng số món & tính tổng tiền giỏ hàng
+export const selectCartCount = (state: RootState) =>
+  state.cart.items.reduce((sum, item) => sum + item.qty, 0);
+
+export const selectCartTotal = (state: RootState) =>
+  state.cart.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+```
+
+---
+
+### 3.5. `App.tsx` — Full Câu 1–10 + Lọc danh mục + Sắp xếp + Tăng/Giảm SL (`cfapp`)
+
+```tsx
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  View, Text, FlatList, ActivityIndicator, Switch,
+  RefreshControl, TextInput, TouchableOpacity, Image, StyleSheet,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { DRINKS, Drink, loadDrinks, formatPrice } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+import {
+  store, RootState, addToCart, removeFromCart, increaseQty, decreaseQty,
+  selectCartCount, selectCartTotal,
+} from './store';
+
+// Khai báo danh sách màn hình & tham số truyền qua route.params
+type RootStackParamList = {
+  Home: undefined;
+  Detail: { id: string };
+  Cart: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// ==================== MÀN HÌNH HOME ====================
+function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  // 1. State dữ liệu, loading, refresh
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 2. State hiển thị 1/2 cột, tìm kiếm, lọc danh mục, sắp xếp, món vừa chọn
+  const [isTile, setIsTile] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [category, setCategory] = useState('Tất cả');
+  const [sortOrder, setSortOrder] = useState<'none' | 'asc' | 'desc'>('none');
+  const [selectedName, setSelectedName] = useState('');
+
+  // 3. Lấy số lượng món trong giỏ từ Redux
+  const cartCount = useSelector(selectCartCount);
+
+  // 4. Tải dữ liệu lần đầu khi mở màn hình
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 5. Làm mới danh sách (giữ nguyên chế độ 1/2 cột)
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setRefreshing(false);
+    });
+  }, []);
+
+  // 6. Xử lý khi bấm chọn 1 thẻ: lưu tên "Đã chọn" & mở màn Detail
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+    navigation.navigate('Detail', { id });
+  }, [navigation]);
+
+  // 7. Tự rút ra danh sách danh mục từ mảng drinks
+  const categories = useMemo(
+    () => ['Tất cả', ...Array.from(new Set(drinks.map((d) => d.category)))],
+    [drinks]
+  );
+
+  // 8. Lọc theo danh mục + từ khóa tìm kiếm + sắp xếp giá
+  const displayedDrinks = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    const list = drinks.filter((d) => {
+      const matchCat = category === 'Tất cả' || d.category === category;
+      const matchKey = !q || d.name.toLowerCase().includes(q);
+      return matchCat && matchKey;
+    });
+    if (sortOrder === 'asc') return [...list].sort((a, b) => a.price - b.price);
+    if (sortOrder === 'desc') return [...list].sort((a, b) => b.price - a.price);
+    return list;
+  }, [drinks, category, keyword, sortOrder]);
+
+  // 9. Đổi chiều sắp xếp: Mặc định -> Tăng -> Giảm
+  const toggleSort = () => {
+    setSortOrder((prev) => (prev === 'none' ? 'asc' : prev === 'asc' ? 'desc' : 'none'));
+  };
+
+  // Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* 1. Header: Tiêu đề + Nút Giỏ hàng */}
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('Cart')}>
+          <Text style={styles.btnText}>Giỏ hàng ({cartCount})</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 2. Ô tìm kiếm + Nút Xóa */}
+      <View style={styles.row}>
+        <TextInput
+          style={styles.input}
+          placeholder="Tìm đồ uống..."
+          value={keyword}
+          onChangeText={setKeyword}
+        />
+
+        <TouchableOpacity style={styles.btnGray} onPress={() => setKeyword('')}>
+          <Text>Xóa</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 3. Lọc theo danh mục */}
+      <View style={styles.catRow}>
+        {categories.map((c) => (
+          <TouchableOpacity
+            key={c}
+            style={[styles.catChip, category === c && styles.catChipActive]}
+            onPress={() => setCategory(c)}
+          >
+            <Text style={[styles.catText, category === c && styles.catTextActive]}>{c}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* 4. Switch 1/2 cột + Sắp xếp giá + Làm mới */}
+      <View style={styles.headerRow}>
+        <View style={styles.switchRow}>
+          <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+          <Switch value={isTile} onValueChange={setIsTile} />
+        </View>
+
+        <View style={styles.actionRow}>
+          <TouchableOpacity style={styles.btnGray} onPress={toggleSort}>
+            <Text>
+              Giá: {sortOrder === 'none' ? 'Mặc định' : sortOrder === 'asc' ? 'Tăng ↑' : 'Giảm ↓'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.btnGray} onPress={handleRefresh}>
+            <Text>Làm mới</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* 5. Dòng thông báo món vừa chọn */}
+      {selectedName !== '' && (
+        <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+      )}
+
+      {/* 6. Loading hoặc Danh sách đồ uống */}
+      {loading ? (
+        <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+      ) : (
+        <FlatList
+          key={String(numColumns)}
+          data={displayedDrinks}
+          keyExtractor={(item) => item.id}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+          ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy đồ uống.</Text>}
+          renderItem={({ item }) => (
+            <DrinkCard
+              drink={item}
+              layout={isTile ? 'tile' : 'row'}
+              onSelect={handleSelect}
+            />
+          )}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+// ==================== MÀN HÌNH DETAIL ====================
+function DetailScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Detail'>) {
+  // 1. Lấy id từ route.params và tìm đồ uống trong DRINKS
+  const { id } = route.params;
+  const drink = DRINKS.find((d) => d.id === id);
+
+  // 2. Kết nối Redux: kiểm tra món đã có trong giỏ chưa
+  const dispatch = useDispatch();
+  const inCart = useSelector((s: RootState) => s.cart.items.some((i) => i.id === id));
+
+  if (!drink) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.empty}>Không tìm thấy đồ uống.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* Ảnh & Thông tin chi tiết */}
+      <Image source={{ uri: drink.image }} style={styles.detailImg} />
+
+      <Text style={styles.title}>{drink.name}</Text>
+      <Text style={styles.detailText}>Danh mục: {drink.category}</Text>
+      <Text style={styles.detailText}>Giá: {formatPrice(drink.price)}</Text>
+      <Text style={styles.detailText}>Đánh giá: ⭐ {drink.rating.toFixed(1)}</Text>
+      <Text style={styles.detailText}>
+        Trạng thái: {drink.isAvailable ? '✅ Còn hàng' : '❌ Hết hàng'}
+      </Text>
+
+      {/* Nút Thêm / Xóa khỏi giỏ */}
+      <TouchableOpacity
+        style={[styles.btn, { marginTop: 16, alignSelf: 'flex-start' }, inCart && styles.btnDanger]}
+        onPress={() => dispatch(inCart ? removeFromCart(drink.id) : addToCart(drink))}
+      >
+        <Text style={styles.btnText}>{inCart ? 'Xóa khỏi giỏ' : 'Thêm vào giỏ'}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// ==================== MÀN HÌNH CART ====================
+function CartScreen() {
+  // Đọc danh sách món và tổng tiền từ Redux Store
+  const items = useSelector((s: RootState) => s.cart.items);
+  const total = useSelector(selectCartTotal);
+  const dispatch = useDispatch();
+
+  return (
+    <View style={styles.container}>
+      {/* Danh sách món trong giỏ */}
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        ListEmptyComponent={<Text style={styles.empty}>Giỏ hàng trống.</Text>}
+        renderItem={({ item }) => (
+          <View style={styles.cartItem}>
+            {/* Tên & Giá x Số lượng */}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cartName}>{item.name}</Text>
+              <Text>{formatPrice(item.price)} × {item.qty}</Text>
+            </View>
+
+            {/* Nút - / + / Xóa */}
+            <View style={styles.qtyRow}>
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => dispatch(decreaseQty(item.id))}>
+                <Text style={styles.qtyText}>-</Text>
+              </TouchableOpacity>
+
+              <Text style={styles.qtyNum}>{item.qty}</Text>
+
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => dispatch(increaseQty(item.id))}>
+                <Text style={styles.qtyText}>+</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.btnGray}
+                onPress={() => dispatch(removeFromCart(item.id))}
+              >
+                <Text>Xóa</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      />
+
+      {/* Tổng tiền */}
+      <Text style={styles.total}>Tổng: {formatPrice(total)}</Text>
+    </View>
+  );
+}
+
+// ==================== ROOT APP ====================
+export default function App() {
+  return (
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Home">
+            <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Chi tiết' }} />
+            <Stack.Screen name="Cart" component={CartScreen} options={{ title: 'Giỏ hàng' }} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  actionRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  catRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
+  catChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, backgroundColor: '#e5e7eb' },
+  catChipActive: { backgroundColor: '#2563eb' },
+  catText: { fontSize: 13, color: '#111' },
+  catTextActive: { color: '#fff', fontWeight: '600' },
+  title: { fontSize: 22, fontWeight: '700', color: '#111' },
+  input: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  btn: { backgroundColor: '#2563eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  btnDanger: { backgroundColor: '#dc2626' },
+  btnText: { color: '#fff', fontWeight: '600' },
+  btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+  columnWrapper: { justifyContent: 'space-between' },
+  empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
+  detailImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12, backgroundColor: '#eee' },
+  detailText: { fontSize: 15, marginTop: 6 },
+  cartItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: 12, borderRadius: 8, marginBottom: 8, borderWidth: 1, borderColor: '#e5e7eb' },
+  cartName: { fontSize: 15, fontWeight: '600' },
+  qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  qtyBtn: { backgroundColor: '#e5e7eb', width: 28, height: 28, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  qtyText: { fontSize: 16, fontWeight: '700' },
+  qtyNum: { minWidth: 20, textAlign: 'center', fontWeight: '600' },
+  total: { fontSize: 18, fontWeight: '700', paddingVertical: 12, borderTopWidth: 1, borderColor: '#e5e7eb' },
+});
+```
+
+---
+
+## 4. Checklist đối chiếu 10 câu chấm điểm
+
+- **Câu 1 (1đ):** `SafeAreaProvider` bọc app, `SafeAreaView` + `View`, tiêu đề `"Cafe Menu"`.
+- **Câu 2 (1đ):** `loadDrinks()` delay 800ms, `FlatList` + `keyExtractor`, `ActivityIndicator` khi tải, hiện tên + rating + `✅/❌`.
+- **Câu 3 (1đ):** `components/DrinkCard.tsx` khai báo `Drink` & `DrinkCardProps`, hiện ảnh/tên/danh mục/giá `"đ"`/`⭐ 8.5`/`✅/❌`, `TouchableOpacity` hiện `"Đã chọn: ..."`, export `React.memo`.
+- **Câu 4 (1đ):** 1 component duy nhất, `layout="row"` (72×72 ngang) & `layout="tile"` (`aspectRatio: 1`, nhãn ⭐ `position: 'absolute'` đè góc ảnh, tên 1 dòng, ẩn danh mục), dùng `StyleSheet.create` kết hợp mảng.
+- **Câu 5 (1đ):** `Switch` `"Dạng lưới"`, `numColumns={isTile ? 2 : 1}`, `key={String(numColumns)}`, `columnWrapperStyle` khi 2 cột, `width: '48.5%'` nên item lẻ thứ 9 không bị kéo giãn.
+- **Câu 6 (1đ):** `RefreshControl` + nút `"Làm mới"`, giữ nguyên chế độ 1/2 cột sau khi refresh.
+- **Câu 7 (1đ):** `TextInput` placeholder `"Tìm đồ uống..."`, lọc không phân biệt hoa/thường, `ListEmptyComponent` `"Không tìm thấy đồ uống."`, nút `"Xóa"`.
+- **Câu 8 (1đ):** `NavigationContainer` + `createNativeStackNavigator` (`Home`, `Detail`, `Cart`), truyền `id` qua `route.params`, quay lại vẫn giữ dòng `"Đã chọn: ..."`.
+- **Câu 9 (1đ):** `createSlice` `'cart'`, `addToCart` kiểm tra không thêm trùng, `removeFromCart`, `configureStore`, bọc `<Provider>`, nút đổi `"Thêm vào giỏ"` ↔ `"Xóa khỏi giỏ"`.
+- **Câu 10 (1đ):** `selectCartCount`, `selectCartTotal`, nút `"Giỏ hàng (N)"` ở `Home`, màn `Cart` hiện danh sách hoặc `"Giỏ hàng trống."` và `"Tổng: 87.000đ"`.
+
+---
+
+## 5. Cách xoay sở nhanh khi đề thi thật đổi chủ đề / thêm yêu cầu
+
+1. **Đề đổi chủ đề (VD: Cafe → Book / Movie / Phone / Course):**
+   - Vẫn bung bộ `cfdata` → `cfcard` → `cfstore` → `cfapp` như bình thường.
+   - Bấm `Ctrl + H` (Find & Replace) bật **Match Case** (`Aa`) rồi thay theo thứ tự:
+     - `Drink` → `Book` (hoặc `Movie` / `Product`)
+     - `drink` → `book`
+     - `DRINKS` → `BOOKS`
+     - `Cafe Menu` → tiêu đề đề bài yêu cầu
+   - Đổi tên trường nếu đề khác (VD: `category` → `author` / `genre`, `price` → `year`).
+2. **Đề yêu cầu gọi API thay vì mảng tĩnh:** Dùng `rnfetch` thay cho `loadDrinks()`.
+3. **Đề thêm lọc theo danh mục hoặc sắp xếp:** Dán `rnfilter` hoặc `rnsort` vào `HomeScreen`.
+4. **Đề đổi Giỏ hàng thành Yêu thích / Watchlist:** Dùng `rnfav` thay cho `cfstore`.
+5. **Đề nâng cấp Giỏ hàng có số lượng `+` / `-`:** Dùng `rnqty` thay cho `cfstore`.
+6. **Đề thêm chức năng thêm item mới:** Dùng `rnadd`.
+
+### 5.1. Đề đổi chủ đề (VD: Cafe → Book / Movie / Phone / Course)
+
+1. Vẫn bung bộ `cfdata` → `cfcard` → `cfstore` → `cfapp` như bình thường.
+2. Trong từng file, bấm `Ctrl + H` (Find & Replace), bật nút **`Aa` (Match Case)** rồi Replace All theo đúng thứ tự:
+   - `Drink` → `Book` *(hoặc `Movie`, `Product`...)*
+   - `drink` → `book`
+   - `DRINKS` → `BOOKS`
+   - `Cafe Menu` → tiêu đề đề bài yêu cầu
+3. Đổi tên file nếu đề bắt buộc (VD: `data/books.ts`, `components/BookCard.tsx`) và sửa lại dòng `import` trong `App.tsx`, `store.ts`, `BookCard.tsx`.
+4. Đổi tên trường nếu đề khác (VD: `category` → `author` hoặc `genre`, `price` → `year`).
+
+---
+
+### 5.2. Đề yêu cầu gọi API thay vì mảng tĩnh (`rnfetch`)
+
+- **Vị trí:** Trong `HomeScreen` (`App.tsx`), **xóa** đoạn `useEffect(() => { loadDrinks()... })` và `handleRefresh`, thay bằng `rnfetch`:
+
+```tsx
+// 1. State dữ liệu, loading và thông báo lỗi
+const [drinks, setDrinks] = useState<Drink[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState<string | null>(null);
+
+// 2. Hàm gọi API lấy dữ liệu
+const fetchData = useCallback(async () => {
+  try {
+    setError(null);
+    const res = await fetch('https://67...mockapi.io/drinks'); // ← Dán link API của đề
+    if (!res.ok) throw new Error('Lỗi tải dữ liệu');
+    const data = await res.json();
+    setDrinks(data);
+  } catch (e: any) {
+    setError(e.message || 'Có lỗi xảy ra');
+  } finally {
+    setLoading(false);
+    setRefreshing(false);
+  }
+}, []);
+
+useEffect(() => { fetchData(); }, [fetchData]);
+```
+
+- **Đổi `handleRefresh`:** gọi `setRefreshing(true); fetchData();`.
+- **UI hiển thị (trong `return`, thay đoạn `{loading ? ... : <FlatList ... />}`):**
+
+```tsx
+{loading ? (
+  /* 1. Đang tải */
+  <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+) : error ? (
+  /* 2. Báo lỗi + Nút Thử lại */
+  <View style={{ alignItems: 'center', marginTop: 32 }}>
+    <Text style={{ color: 'red', marginBottom: 8 }}>{error}</Text>
+
+    <TouchableOpacity style={styles.btn} onPress={fetchData}>
+      <Text style={styles.btnText}>Thử lại</Text>
+    </TouchableOpacity>
+  </View>
+) : (
+  /* 3. Danh sách dữ liệu từ API */
+  <FlatList
+    data={filtered} // ← Data đã tải từ API vào state drinks → lọc qua filtered
+    keyExtractor={(item) => String(item.id)}
+    renderItem={({ item }) => (
+      <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+    )}
+  />
+)}
+```
+
+---
+
+### 5.3. Đề thêm lọc theo danh mục (`rnfilter`)
+
+- **Bước 1 (Logic):** Trong `HomeScreen`, thay đoạn `const filtered = useMemo(...)` hiện có bằng `rnfilter`:
+
+```tsx
+// 1. State danh mục đang chọn & tự rút danh sách danh mục từ drinks
+const [category, setCategory] = useState('Tất cả');
+const categories = useMemo(
+  () => ['Tất cả', ...Array.from(new Set(drinks.map((d) => d.category)))],
+  [drinks]
+);
+
+// 2. Lọc kết hợp danh mục + từ khóa tìm kiếm
+const filtered = useMemo(() => {
+  const q = keyword.trim().toLowerCase();
+  return drinks.filter((d) => {
+    const matchCat = category === 'Tất cả' || d.category === category;
+    const matchKey = !q || d.name.toLowerCase().includes(q);
+    return matchCat && matchKey;
+  });
+}, [drinks, category, keyword]);
+```
+
+- **Bước 2 (Giao diện):** Dán đoạn này ngay dưới ô tìm kiếm `TextInput` trong `HomeScreen`:
+
+```tsx
+<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+  {categories.map((c) => (
+    <TouchableOpacity
+      key={c}
+      onPress={() => setCategory(c)}
+      style={{
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 16,
+        backgroundColor: category === c ? '#2563eb' : '#e5e7eb',
+      }}
+    >
+      <Text style={{ color: category === c ? '#fff' : '#111' }}>{c}</Text>
+    </TouchableOpacity>
+  ))}
+</View>
+```
+
+- **Luồng dữ liệu:** `drinks` (từ `data/drinks.ts` hoặc API) → tự rút ra danh sách `categories` (`['Tất cả', 'Cà phê', 'Trà', ...]`) → bấm nút nào thì `setCategory(c)` → `filtered` tự lọc lại → `FlatList` đang dùng `data={filtered}` sẽ tự cập nhật UI ngay.
+
+---
+
+### 5.4. Đề thêm sắp xếp tăng/giảm theo giá hoặc rating (`rnsort`)
+
+- **Bước 1 (Logic):** Trong `HomeScreen`, dán `rnsort` ngay dưới `filtered`:
+
+```tsx
+// State chiều sắp xếp (true = tăng dần, false = giảm dần) & mảng đã sắp xếp
+const [sortAsc, setSortAsc] = useState(true);
+const sorted = useMemo(
+  () => [...filtered].sort((a, b) => (sortAsc ? a.price - b.price : b.price - a.price)),
+  [filtered, sortAsc]
+);
+```
+
+*(Nếu đề bảo sắp theo `rating` thì đổi `a.price` → `a.rating`, `b.price` → `b.rating`.)*
+
+- **Bước 2 (FlatList):** Đổi `data={filtered}` thành `data={sorted}`.
+- **Bước 3 (Nút bấm):** Dán cạnh nút `"Làm mới"`:
+
+```tsx
+<TouchableOpacity style={styles.btnGray} onPress={() => setSortAsc((v) => !v)}>
+  <Text>Giá: {sortAsc ? 'Tăng ↑' : 'Giảm ↓'}</Text>
+</TouchableOpacity>
+```
+
+---
+
+### 5.5. Đề đổi Giỏ hàng thành Yêu thích / Watchlist (`rnfav` + `rnfavui`)
+
+- **Bước 1 (`store.ts`):** Xóa hết `store.ts` cũ, gõ `rnfav` + `Tab` (đặt tên slice là `favorite` hoặc `watchlist`).
+- **Bước 2 (UI ở `DetailScreen` — dùng `rnfavui`):**
+
+```tsx
+// Trong DetailScreen:
+const isFav = useSelector((s: RootState) => s.favorite.items.some((i) => i.id === id));
+
+// Nút bấm trong return của DetailScreen:
+<TouchableOpacity
+  style={[styles.btn, { marginTop: 16, alignSelf: 'flex-start' }, isFav && styles.btnDanger]}
+  onPress={() => dispatch(toggleItem(drink))}
+>
+  <Text style={styles.btnText}>{isFav ? '❤️ Bỏ yêu thích' : '🤍 Yêu thích'}</Text>
+</TouchableOpacity>
+```
+
+- **Bước 3 (UI màn hình `FavoriteScreen` — dùng `rnfavui`):**
+
+```tsx
+function FavoriteScreen() {
+  const items = useSelector((s: RootState) => s.favorite.items);
+  const dispatch = useDispatch();
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        ListEmptyComponent={<Text style={styles.empty}>Chưa có mục yêu thích nào.</Text>}
+        renderItem={({ item }) => (
+          <View style={styles.cartItem}>
+            {/* Tên & Giá */}
+            <View>
+              <Text style={styles.cartName}>{item.name}</Text>
+              <Text>{formatPrice(item.price)}</Text>
+            </View>
+
+            {/* Nút Xóa */}
+            <TouchableOpacity style={styles.btnGray} onPress={() => dispatch(removeItem(item.id))}>
+              <Text>Xóa</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      />
+    </View>
+  );
+}
+```
+
+---
+
+### 5.6. Đề nâng cấp Giỏ hàng có số lượng `+` / `-` (`rnqty`)
+
+- **Bước 1 (`store.ts`):** Xóa `store.ts` cũ, gõ `rnqty` + `Tab` (tự có `addToCart`, `decreaseQty`, `removeFromCart`, `selectCartCount`, `selectCartTotal`).
+- **Bước 2 (`DetailScreen`):** Nút `"Thêm vào giỏ"` chỉ cần gọi `dispatch(addToCart(drink))` (bấm nhiều lần sẽ tự tăng `qty`).
+- **Bước 3 (`CartScreen`):** Thay phần `renderItem` trong `CartScreen` bằng đoạn có nút `-` và `+`:
+
+```tsx
+renderItem={({ item }) => (
+  <View style={styles.cartItem}>
+    {/* Tên & Giá x Số lượng */}
+    <View>
+      <Text style={styles.cartName}>{item.name}</Text>
+      <Text>{formatPrice(item.price)} x {item.qty}</Text>
+    </View>
+
+    {/* Nút - / Số lượng / + */}
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <TouchableOpacity style={styles.btnGray} onPress={() => dispatch(decreaseQty(item.id))}>
+        <Text>-</Text>
+      </TouchableOpacity>
+
+      <Text>{item.qty}</Text>
+
+      <TouchableOpacity style={styles.btnGray} onPress={() => dispatch(addToCart(item))}>
+        <Text>+</Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+)}
+```
+
+---
+
+### 5.7. Đề yêu cầu Form thêm item mới (`rnadd`)
+
+- **Bước 1 (Logic):** Dán `rnadd` vào `HomeScreen`:
+
+```tsx
+// 1. State lưu tên & giá người dùng nhập
+const [newName, setNewName] = useState('');
+const [newPrice, setNewPrice] = useState('');
+
+// 2. Hàm thêm item mới lên đầu danh sách
+const handleAdd = () => {
+  if (!newName.trim()) return;
+  const newItem: Drink = {
+    id: String(Date.now()),
+    name: newName.trim(),
+    category: 'Mới',
+    price: Number(newPrice) || 30000,
+    rating: 8.5,
+    image: 'https://picsum.photos/seed/new/300/300',
+    isAvailable: true,
+  };
+  setDrinks((prev) => [newItem, ...prev]);
+  setNewName('');
+  setNewPrice('');
+};
+```
+
+- **Bước 2 (Giao diện):** Dán ngay dưới ô tìm kiếm trong `HomeScreen`:
+
+```tsx
+<View style={styles.row}>
+  {/* Ô nhập tên */}
+  <TextInput
+    style={styles.input}
+    placeholder="Tên mới..."
+    value={newName}
+    onChangeText={setNewName}
+  />
+
+  {/* Ô nhập giá */}
+  <TextInput
+    style={[styles.input, { maxWidth: 90 }]}
+    placeholder="Giá"
+    keyboardType="numeric"
+    value={newPrice}
+    onChangeText={setNewPrice}
+  />
+
+  {/* Nút Thêm */}
+  <TouchableOpacity style={styles.btn} onPress={handleAdd}>
+    <Text style={styles.btnText}>Thêm</Text>
+  </TouchableOpacity>
+</View>
+```
+
+---
+
+## 6. Code riêng từng câu để copy-paste & chụp ảnh (Câu 1 → Câu 10)
+
+> Mỗi câu dưới đây là code `App.tsx` đúng riêng tới câu đó — dán vào chạy, chụp ảnh toàn màn hình (có ngày giờ) rồi sang câu tiếp theo.
+
+---
+
+### Câu 1: Giao diện & Cấu trúc (`App.tsx`)
+
+```tsx
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Cafe Menu</Text>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  title: { fontSize: 22, fontWeight: '700' },
+});
+```
+
+📸 **Chụp Câu 1:** Màn hình hiện tiêu đề `"Cafe Menu"`.
+
+---
+
+### Câu 2: Hiển thị danh sách đồ uống + `ActivityIndicator`
+
+1. Tạo file `data/drinks.ts` và dán:
+
+```ts
+// Kiểu dữ liệu cho 1 đồ uống
+export interface Drink {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  rating: number;
+  image: string;
+  isAvailable: boolean;
+}
+
+// Hàm định dạng tiền VNĐ (vd: 29000 -> "29.000đ")
+export const formatPrice = (n: number): string =>
+  n.toLocaleString('vi-VN') + 'đ';
+
+// Mảng dữ liệu mẫu: 9 món (số lẻ để test 2 cột) + có món hết hàng (isAvailable: false)
+export const DRINKS: Drink[] = [
+  { id: '1', name: 'Cà phê sữa đá', category: 'Cà phê', price: 29000, rating: 9.2, image: 'https://picsum.photos/seed/cafe1/300/300', isAvailable: true },
+  { id: '2', name: 'Bạc xỉu', category: 'Cà phê', price: 32000, rating: 8.8, image: 'https://picsum.photos/seed/cafe2/300/300', isAvailable: true },
+  { id: '3', name: 'Americano đá', category: 'Cà phê', price: 35000, rating: 8.4, image: 'https://picsum.photos/seed/cafe3/300/300', isAvailable: true },
+  { id: '4', name: 'Latte nóng', category: 'Cà phê', price: 45000, rating: 9.0, image: 'https://picsum.photos/seed/cafe4/300/300', isAvailable: false },
+  { id: '5', name: 'Trà đào cam sả', category: 'Trà', price: 42000, rating: 9.5, image: 'https://picsum.photos/seed/cafe5/300/300', isAvailable: true },
+  { id: '6', name: 'Trà vải hoa hồng', category: 'Trà', price: 40000, rating: 8.7, image: 'https://picsum.photos/seed/cafe6/300/300', isAvailable: true },
+  { id: '7', name: 'Matcha đá xay', category: 'Đá xay', price: 52000, rating: 9.1, image: 'https://picsum.photos/seed/cafe7/300/300', isAvailable: true },
+  { id: '8', name: 'Sô-cô-la đá xay', category: 'Đá xay', price: 49000, rating: 8.3, image: 'https://picsum.photos/seed/cafe8/300/300', isAvailable: false },
+  { id: '9', name: 'Nước ép cam tươi', category: 'Nước ép', price: 38000, rating: 8.9, image: 'https://picsum.photos/seed/cafe9/300/300', isAvailable: true },
+];
+
+// Hàm giả lập tải dữ liệu bất đồng bộ sau 800ms
+export const loadDrinks = (): Promise<Drink[]> =>
+  new Promise((resolve) => setTimeout(() => resolve([...DRINKS]), 800));
+```
+
+2. Dán vào `App.tsx`:
+
+```tsx
+import React, { useEffect, useState } from 'react';
+import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Drink, loadDrinks } from './data/drinks';
+
+export default function App() {
+  // 1. State danh sách & trạng thái đang tải
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // 2. Gọi loadDrinks() khi mở app
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Cafe Menu</Text>
+          {loading ? (
+            <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+          ) : (
+            <FlatList
+              data={drinks}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <View style={styles.item}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  <Text>⭐ {item.rating.toFixed(1)}  {item.isAvailable ? '✅' : '❌'}</Text>
+                </View>
+              )}
+            />
+          )}
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 12 },
+  item: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, backgroundColor: '#fff', borderRadius: 8, marginBottom: 8, borderWidth: 1, borderColor: '#e5e7eb' },
+  name: { fontWeight: '600' },
+});
+```
+
+📸 **Chụp Câu 2:** Danh sách 9 đồ uống có tên, điểm đánh giá và `✅` / `❌`.
+
+---
+
+### Câu 3: Component `DrinkCard` + nhấn hiện `"Đã chọn: ..."`
+
+1. Tạo file `components/DrinkCard.tsx` và dán:
+
+```tsx
+import React from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { formatPrice } from '../data/drinks';
+
+export interface Drink {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  rating: number;
+  image: string;
+  isAvailable: boolean;
+}
+
+export interface DrinkCardProps {
+  drink: Drink;
+  layout?: 'row' | 'tile';
+  onSelect: (id: string) => void;
+}
+
+const DrinkCard: React.FC<DrinkCardProps> = ({ drink, layout = 'row', onSelect }) => {
+  const isTile = layout === 'tile';
+
+  return (
+    <TouchableOpacity
+      style={[styles.card, isTile && styles.cardTile]}
+      onPress={() => onSelect(drink.id)}
+      activeOpacity={0.7}
+    >
+      {/* Ảnh đồ uống */}
+      <Image source={{ uri: drink.image }} style={[styles.image, isTile && styles.imageTile]} />
+
+      {/* Nhãn điểm đánh giá (đè góc ảnh khi dạng lưới) */}
+      <Text style={[styles.rating, isTile && styles.ratingTile]}>
+        ⭐ {drink.rating.toFixed(1)}
+      </Text>
+
+      {/* Thông tin: Tên, Danh mục (ẩn khi tile), Giá + Trạng thái */}
+      <View style={[styles.info, isTile && styles.infoTile]}>
+        <Text style={styles.name} numberOfLines={isTile ? 1 : undefined}>
+          {drink.name}
+        </Text>
+
+        {!isTile && <Text style={styles.category}>{drink.category}</Text>}
+
+        <View style={styles.bottomRow}>
+          <Text style={styles.price}>{formatPrice(drink.price)}</Text>
+          <Text>{drink.isAvailable ? '✅' : '❌'}</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    width: '100%',
+  },
+  cardTile: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    width: '48.5%',
+    padding: 8,
+  },
+  image: { width: 72, height: 72, borderRadius: 8, backgroundColor: '#eee' },
+  imageTile: { width: '100%', height: undefined, aspectRatio: 1, marginBottom: 8 },
+  info: { flex: 1, marginLeft: 12 },
+  infoTile: { marginLeft: 0 },
+  name: { fontSize: 15, fontWeight: '600', color: '#111' },
+  category: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  bottomRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
+  price: { fontSize: 14, fontWeight: '700', color: '#b45309' },
+  rating: { fontSize: 13, fontWeight: '600', color: '#374151', marginLeft: 8 },
+  ratingTile: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    marginLeft: 0,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    color: '#fff',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+});
+
+export default React.memo(DrinkCard);
+```
+
+2. Dán vào `App.tsx`:
+
+```tsx
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { DRINKS, Drink, loadDrinks } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+
+export default function App() {
+  // 1. State danh sách, đang tải & tên món vừa chọn
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedName, setSelectedName] = useState('');
+
+  // 2. Tải dữ liệu khi mở app
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 3. Lưu tên món vừa chọn khi nhấn vào thẻ
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+  }, []);
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {/* 1. Tiêu đề */}
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        {/* 2. Dòng Đã chọn */}
+        {selectedName !== '' && (
+          <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+        )}
+
+        {/* 3. Loading hoặc Danh sách */}
+        {loading ? (
+          <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+        ) : (
+          <FlatList
+            data={drinks}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <DrinkCard drink={item} layout="row" onSelect={handleSelect} />
+            )}
+          />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+});
+```
+
+📸 **Chụp Câu 3:** Bấm vào 1 món → chụp thấy `DrinkCard` đầy đủ ảnh/tên/danh mục/giá/⭐/`✅` và dòng `"Đã chọn: ..."`.
+
+---
+
+### Câu 4: Variant của `DrinkCard` (`layout="row"` & `layout="tile"`)
+
+Giữ nguyên `components/DrinkCard.tsx` (đã có đủ 2 variant `row` và `tile`). Dán vào `App.tsx` để test thử `layout="tile"` (chỉ đổi `layout="tile"` + `numColumns={2}`):
+
+```tsx
+import React, { useEffect, useState, useCallback } from 'react';
+import { Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { DRINKS, Drink, loadDrinks } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+
+export default function App() {
+  // 1. State danh sách, đang tải & tên món vừa chọn
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedName, setSelectedName] = useState('');
+
+  // 2. Tải dữ liệu khi mở app
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 3. Lưu tên món vừa chọn khi nhấn vào thẻ
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+  }, []);
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {/* 1. Tiêu đề */}
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        {/* 2. Dòng Đã chọn */}
+        {selectedName !== '' && (
+          <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+        )}
+
+        {/* 3. Loading hoặc Danh sách 2 cột (layout="tile") */}
+        {loading ? (
+          <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+        ) : (
+          <FlatList
+            data={drinks}
+            keyExtractor={(item) => item.id}
+            numColumns={2}
+            columnWrapperStyle={{ justifyContent: 'space-between' }}
+            renderItem={({ item }) => (
+              <DrinkCard drink={item} layout="tile" onSelect={handleSelect} />
+            )}
+          />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+});
+```
+
+📸 **Chụp Câu 4:** Thấy thẻ dạng `tile` (ảnh vuông, nhãn ⭐ đè góc ảnh, tên 1 dòng, đã ẩn danh mục).
+
+---
+
+### Câu 5: Chuyển đổi 1 cột / 2 cột bằng Switch `"Dạng lưới"`
+
+Dán vào `App.tsx`:
+
+```tsx
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, Switch, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { DRINKS, Drink, loadDrinks } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+
+export default function App() {
+  // 1. State danh sách, đang tải, chế độ lưới (1/2 cột) & món vừa chọn
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isTile, setIsTile] = useState(false);
+  const [selectedName, setSelectedName] = useState('');
+
+  // 2. Tải dữ liệu khi mở app
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 3. Lưu tên món vừa chọn
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+  }, []);
+
+  // 4. Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {/* 1. Tiêu đề */}
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        {/* 2. Switch Dạng lưới (1 cột / 2 cột) */}
+        <View style={styles.switchRow}>
+          <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+          <Switch value={isTile} onValueChange={setIsTile} />
+        </View>
+
+        {/* 3. Dòng Đã chọn */}
+        {selectedName !== '' && (
+          <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+        )}
+
+        {/* 4. Loading hoặc Danh sách */}
+        {loading ? (
+          <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+        ) : (
+          <FlatList
+            key={String(numColumns)}
+            data={drinks}
+            keyExtractor={(item) => item.id}
+            numColumns={numColumns}
+            columnWrapperStyle={numColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+            renderItem={({ item }) => (
+              <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+            )}
+          />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+});
+```
+
+📸 **Chụp Câu 5:** Bật Switch `"Dạng lưới"`, cuộn xuống cuối thấy món thứ 9 không bị kéo giãn hết chiều ngang.
+
+---
+
+### Câu 6: Refresh danh sách (`RefreshControl` + nút `"Làm mới"`)
+
+Dán vào `App.tsx`:
+
+```tsx
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, Switch, RefreshControl, TouchableOpacity, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { DRINKS, Drink, loadDrinks } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+
+export default function App() {
+  // 1. State dữ liệu, loading, refresh, 1/2 cột & món vừa chọn
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [isTile, setIsTile] = useState(false);
+  const [selectedName, setSelectedName] = useState('');
+
+  // 2. Tải dữ liệu lần đầu
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 3. Làm mới danh sách (giữ nguyên chế độ 1/2 cột)
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setRefreshing(false);
+    });
+  }, []);
+
+  // 4. Lưu tên món vừa chọn
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+  }, []);
+
+  // 5. Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {/* 1. Tiêu đề */}
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        {/* 2. Switch Dạng lưới + Nút Làm mới */}
+        <View style={styles.headerRow}>
+          <View style={styles.switchRow}>
+            <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+            <Switch value={isTile} onValueChange={setIsTile} />
+          </View>
+
+          <TouchableOpacity style={styles.btnGray} onPress={handleRefresh}>
+            <Text>Làm mới</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 3. Dòng Đã chọn */}
+        {selectedName !== '' && (
+          <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+        )}
+
+        {/* 4. Loading hoặc Danh sách (có RefreshControl) */}
+        {loading ? (
+          <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+        ) : (
+          <FlatList
+            key={String(numColumns)}
+            data={drinks}
+            keyExtractor={(item) => item.id}
+            numColumns={numColumns}
+            columnWrapperStyle={numColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+            renderItem={({ item }) => (
+              <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+            )}
+          />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+});
+```
+
+📸 **Chụp Câu 6:** Bật 2 cột, bấm nút `"Làm mới"` → chụp sau khi refresh vẫn giữ nguyên chế độ 2 cột.
+
+---
+
+### Câu 7: Tìm kiếm đồ uống + nút `"Xóa"` + `ListEmptyComponent` (`cfapp37`)
+
+Dán vào `App.tsx` (hoặc gõ `cfapp37`):
+
+```tsx
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  View, Text, FlatList, ActivityIndicator, Switch,
+  RefreshControl, TextInput, TouchableOpacity, StyleSheet,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { DRINKS, Drink, loadDrinks } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+
+export default function App() {
+  // 1. State dữ liệu, loading, refresh
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 2. State 1/2 cột, từ khóa tìm kiếm & món vừa chọn
+  const [isTile, setIsTile] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [selectedName, setSelectedName] = useState('');
+
+  // 3. Tải dữ liệu lần đầu
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 4. Làm mới danh sách (giữ nguyên chế độ 1/2 cột)
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setRefreshing(false);
+    });
+  }, []);
+
+  // 5. Lưu tên món vừa chọn
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+  }, []);
+
+  // 6. Lọc danh sách theo từ khóa (không phân biệt hoa/thường)
+  const filtered = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    return q ? drinks.filter((d) => d.name.toLowerCase().includes(q)) : drinks;
+  }, [drinks, keyword]);
+
+  // Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {/* 1. Tiêu đề */}
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        {/* 2. Ô tìm kiếm + Nút Xóa */}
+        <View style={styles.row}>
+          <TextInput
+            style={styles.input}
+            placeholder="Tìm đồ uống..."
+            value={keyword}
+            onChangeText={setKeyword}
+          />
+
+          <TouchableOpacity style={styles.btnGray} onPress={() => setKeyword('')}>
+            <Text>Xóa</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 3. Switch Dạng lưới + Nút Làm mới */}
+        <View style={styles.headerRow}>
+          <View style={styles.switchRow}>
+            <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+            <Switch value={isTile} onValueChange={setIsTile} />
+          </View>
+
+          <TouchableOpacity style={styles.btnGray} onPress={handleRefresh}>
+            <Text>Làm mới</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* 4. Dòng Đã chọn */}
+        {selectedName !== '' && (
+          <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+        )}
+
+        {/* 5. Loading hoặc Danh sách */}
+        {loading ? (
+          <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+        ) : (
+          <FlatList
+            key={String(numColumns)}
+            data={filtered}
+            keyExtractor={(item) => item.id}
+            numColumns={numColumns}
+            columnWrapperStyle={numColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+            ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy đồ uống.</Text>}
+            renderItem={({ item }) => (
+              <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+            )}
+          />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  input: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+  empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
+});
+```
+
+📸 **Chụp Câu 7:** Gõ `"trà"` (chụp lọc), gõ `"xyz"` (chụp `"Không tìm thấy đồ uống."`), bấm `"Xóa"` (chụp đủ 9 món).
+
+---
+
+### Câu 8: Điều hướng React Navigation (`Home` ↔ `Detail`)
+
+Dán vào `App.tsx` (chưa cần `store.ts`):
+
+```tsx
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  View, Text, FlatList, ActivityIndicator, Switch,
+  RefreshControl, TextInput, TouchableOpacity, Image, StyleSheet,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { DRINKS, Drink, loadDrinks, formatPrice } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+
+type RootStackParamList = {
+  Home: undefined;
+  Detail: { id: string };
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// ==================== MÀN HÌNH HOME ====================
+function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  // 1. State dữ liệu, loading, refresh
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 2. State 1/2 cột, tìm kiếm & món vừa chọn
+  const [isTile, setIsTile] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [selectedName, setSelectedName] = useState('');
+
+  // 3. Tải dữ liệu lần đầu
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 4. Làm mới danh sách
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setRefreshing(false);
+    });
+  }, []);
+
+  // 5. Lưu tên món vừa chọn & chuyển sang Detail kèm id
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+    navigation.navigate('Detail', { id });
+  }, [navigation]);
+
+  // 6. Lọc danh sách theo từ khóa
+  const filtered = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    return q ? drinks.filter((d) => d.name.toLowerCase().includes(q)) : drinks;
+  }, [drinks, keyword]);
+
+  // Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* 1. Tiêu đề */}
+      <Text style={styles.title}>Cafe Menu</Text>
+
+      {/* 2. Ô tìm kiếm + Nút Xóa */}
+      <View style={styles.row}>
+        <TextInput style={styles.input} placeholder="Tìm đồ uống..." value={keyword} onChangeText={setKeyword} />
+
+        <TouchableOpacity style={styles.btnGray} onPress={() => setKeyword('')}>
+          <Text>Xóa</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 3. Switch Dạng lưới + Nút Làm mới */}
+      <View style={styles.headerRow}>
+        <View style={styles.switchRow}>
+          <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+          <Switch value={isTile} onValueChange={setIsTile} />
+        </View>
+
+        <TouchableOpacity style={styles.btnGray} onPress={handleRefresh}>
+          <Text>Làm mới</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 4. Dòng Đã chọn */}
+      {selectedName !== '' && (
+        <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+      )}
+
+      {/* 5. Loading hoặc Danh sách */}
+      {loading ? (
+        <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+      ) : (
+        <FlatList
+          key={String(numColumns)}
+          data={filtered}
+          keyExtractor={(item) => item.id}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+          ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy đồ uống.</Text>}
+          renderItem={({ item }) => (
+            <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+          )}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+// ==================== MÀN HÌNH DETAIL ====================
+function DetailScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Detail'>) {
+  // Đọc id từ route.params & tìm đồ uống trong DRINKS
+  const drink = DRINKS.find((d) => d.id === route.params.id);
+  if (!drink) return <View style={styles.container}><Text>Không tìm thấy.</Text></View>;
+
+  return (
+    <View style={styles.container}>
+      <Image source={{ uri: drink.image }} style={styles.detailImg} />
+      <Text style={styles.title}>{drink.name}</Text>
+      <Text style={styles.detailText}>Danh mục: {drink.category}</Text>
+      <Text style={styles.detailText}>Giá: {formatPrice(drink.price)}</Text>
+      <Text style={styles.detailText}>Đánh giá: ⭐ {drink.rating.toFixed(1)}</Text>
+      <Text style={styles.detailText}>Trạng thái: {drink.isAvailable ? '✅ Còn hàng' : '❌ Hết hàng'}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName="Home">
+          <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Chi tiết' }} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  input: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+  empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
+  detailImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12, backgroundColor: '#eee' },
+  detailText: { fontSize: 15, marginTop: 6 },
+});
+```
+
+📸 **Chụp Câu 8:** Bấm 1 món → chụp màn `Detail` đủ 6 thông tin → bấm nút Back quay về `Home` (vẫn còn `"Đã chọn: ..."`).
+
+---
+
+### Câu 9: Redux Toolkit (`Provider` + nút `"Thêm vào giỏ"` ↔ `"Xóa khỏi giỏ"`)
+
+1. Tạo file `store.ts` và dán:
+
+```ts
+import { configureStore, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Drink } from './data/drinks';
+
+// 1. Kiểu dữ liệu cho món trong giỏ hàng (thêm trường qty số lượng)
+export interface CartItem extends Drink {
+  qty: number;
+}
+
+interface CartState {
+  items: CartItem[];
+}
+
+const initialState: CartState = { items: [] };
+
+// 2. Tạo slice 'cart' quản lý danh sách món trong giỏ
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState,
+  reducers: {
+    // Thêm vào giỏ (chặn thêm trùng theo id)
+    addToCart(state, action: PayloadAction<Drink>) {
+      if (!state.items.some((item) => item.id === action.payload.id)) {
+        state.items.push({ ...action.payload, qty: 1 });
+      }
+    },
+
+    // Xóa hẳn món khỏi giỏ theo id
+    removeFromCart(state, action: PayloadAction<string>) {
+      state.items = state.items.filter((item) => item.id !== action.payload);
+    },
+
+    // Tăng số lượng (+1)
+    increaseQty(state, action: PayloadAction<string>) {
+      const found = state.items.find((item) => item.id === action.payload);
+      if (found) found.qty += 1;
+    },
+
+    // Giảm số lượng (-1, nếu về 0 thì xóa khỏi giỏ)
+    decreaseQty(state, action: PayloadAction<string>) {
+      const found = state.items.find((item) => item.id === action.payload);
+      if (!found) return;
+      if (found.qty > 1) found.qty -= 1;
+      else state.items = state.items.filter((item) => item.id !== action.payload);
+    },
+  },
+});
+
+export const { addToCart, removeFromCart, increaseQty, decreaseQty } = cartSlice.actions;
+
+// 3. Khởi tạo Redux Store
+export const store = configureStore({
+  reducer: { cart: cartSlice.reducer },
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+// 4. Selectors: đếm tổng số món & tính tổng tiền giỏ hàng
+export const selectCartCount = (state: RootState) =>
+  state.cart.items.reduce((sum, item) => sum + item.qty, 0);
+
+export const selectCartTotal = (state: RootState) =>
+  state.cart.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+```
+
+2. Dán vào `App.tsx`:
+
+```tsx
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  View, Text, FlatList, ActivityIndicator, Switch,
+  RefreshControl, TextInput, TouchableOpacity, Image, StyleSheet,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { DRINKS, Drink, loadDrinks, formatPrice } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+import { store, RootState, addToCart, removeFromCart } from './store';
+
+type RootStackParamList = {
+  Home: undefined;
+  Detail: { id: string };
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// ==================== MÀN HÌNH HOME ====================
+function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  // 1. State dữ liệu, loading, refresh
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 2. State 1/2 cột, tìm kiếm & món vừa chọn
+  const [isTile, setIsTile] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [selectedName, setSelectedName] = useState('');
+
+  // 3. Tải dữ liệu lần đầu
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 4. Làm mới danh sách
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setRefreshing(false);
+    });
+  }, []);
+
+  // 5. Lưu tên món vừa chọn & chuyển sang Detail kèm id
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+    navigation.navigate('Detail', { id });
+  }, [navigation]);
+
+  // 6. Lọc danh sách theo từ khóa
+  const filtered = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    return q ? drinks.filter((d) => d.name.toLowerCase().includes(q)) : drinks;
+  }, [drinks, keyword]);
+
+  // Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* 1. Tiêu đề */}
+      <Text style={styles.title}>Cafe Menu</Text>
+
+      {/* 2. Ô tìm kiếm + Nút Xóa */}
+      <View style={styles.row}>
+        <TextInput style={styles.input} placeholder="Tìm đồ uống..." value={keyword} onChangeText={setKeyword} />
+
+        <TouchableOpacity style={styles.btnGray} onPress={() => setKeyword('')}>
+          <Text>Xóa</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 3. Switch Dạng lưới + Nút Làm mới */}
+      <View style={styles.headerRow}>
+        <View style={styles.switchRow}>
+          <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+          <Switch value={isTile} onValueChange={setIsTile} />
+        </View>
+
+        <TouchableOpacity style={styles.btnGray} onPress={handleRefresh}>
+          <Text>Làm mới</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 4. Dòng Đã chọn */}
+      {selectedName !== '' && (
+        <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+      )}
+
+      {/* 5. Loading hoặc Danh sách */}
+      {loading ? (
+        <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+      ) : (
+        <FlatList
+          key={String(numColumns)}
+          data={filtered}
+          keyExtractor={(item) => item.id}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? { justifyContent: 'space-between' } : undefined}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+          ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy đồ uống.</Text>}
+          renderItem={({ item }) => (
+            <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+          )}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+// ==================== MÀN HÌNH DETAIL ====================
+function DetailScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Detail'>) {
+  // 1. Đọc id từ route.params & tìm đồ uống trong DRINKS
+  const { id } = route.params;
+  const drink = DRINKS.find((d) => d.id === id);
+
+  // 2. Kết nối Redux: kiểm tra món đã có trong giỏ chưa
+  const dispatch = useDispatch();
+  const inCart = useSelector((s: RootState) => s.cart.items.some((i) => i.id === id));
+
+  if (!drink) return <View style={styles.container}><Text>Không tìm thấy.</Text></View>;
+
+  return (
+    <View style={styles.container}>
+      {/* Ảnh & Thông tin chi tiết */}
+      <Image source={{ uri: drink.image }} style={styles.detailImg} />
+
+      <Text style={styles.title}>{drink.name}</Text>
+      <Text style={styles.detailText}>Danh mục: {drink.category}</Text>
+      <Text style={styles.detailText}>Giá: {formatPrice(drink.price)}</Text>
+      <Text style={styles.detailText}>Đánh giá: ⭐ {drink.rating.toFixed(1)}</Text>
+      <Text style={styles.detailText}>Trạng thái: {drink.isAvailable ? '✅ Còn hàng' : '❌ Hết hàng'}</Text>
+
+      {/* Nút Thêm / Xóa khỏi giỏ */}
+      <TouchableOpacity
+        style={[styles.btn, { marginTop: 16, alignSelf: 'flex-start' }, inCart && styles.btnDanger]}
+        onPress={() => dispatch(inCart ? removeFromCart(drink.id) : addToCart(drink))}
+      >
+        <Text style={styles.btnText}>{inCart ? 'Xóa khỏi giỏ' : 'Thêm vào giỏ'}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Home">
+            <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Chi tiết' }} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 10 },
+  input: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  btn: { backgroundColor: '#2563eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  btnDanger: { backgroundColor: '#dc2626' },
+  btnText: { color: '#fff', fontWeight: '600' },
+  btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+  empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
+  detailImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12, backgroundColor: '#eee' },
+  detailText: { fontSize: 15, marginTop: 6 },
+});
+```
+
+📸 **Chụp Câu 9:** Vào `Detail`, bấm `"Thêm vào giỏ"` → chụp nút đổi thành `"Xóa khỏi giỏ"`.
+
+---
+
+### Câu 10: Giỏ hàng & Selector (`selectCartCount`, `selectCartTotal`)
+
+Dán vào `App.tsx`:
+
+```tsx
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  View, Text, FlatList, ActivityIndicator, Switch,
+  RefreshControl, TextInput, TouchableOpacity, Image, StyleSheet,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { DRINKS, Drink, loadDrinks, formatPrice } from './data/drinks';
+import DrinkCard from './components/DrinkCard';
+import {
+  store, RootState, addToCart, removeFromCart, increaseQty, decreaseQty,
+  selectCartCount, selectCartTotal,
+} from './store';
+
+type RootStackParamList = {
+  Home: undefined;
+  Detail: { id: string };
+  Cart: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// ==================== MÀN HÌNH HOME ====================
+function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
+  // 1. State dữ liệu, loading, refresh
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 2. State 1/2 cột, tìm kiếm & món vừa chọn
+  const [isTile, setIsTile] = useState(false);
+  const [keyword, setKeyword] = useState('');
+  const [selectedName, setSelectedName] = useState('');
+
+  // 3. Đọc tổng số món trong giỏ từ Redux
+  const cartCount = useSelector(selectCartCount);
+
+  // 4. Tải dữ liệu lần đầu
+  useEffect(() => {
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setLoading(false);
+    });
+  }, []);
+
+  // 5. Làm mới danh sách
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    loadDrinks().then((data) => {
+      setDrinks(data);
+      setRefreshing(false);
+    });
+  }, []);
+
+  // 6. Lưu tên món vừa chọn & chuyển sang Detail kèm id
+  const handleSelect = useCallback((id: string) => {
+    const found = DRINKS.find((d) => d.id === id);
+    if (found) setSelectedName(found.name);
+    navigation.navigate('Detail', { id });
+  }, [navigation]);
+
+  // 7. Lọc danh sách theo từ khóa
+  const filtered = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    return q ? drinks.filter((d) => d.name.toLowerCase().includes(q)) : drinks;
+  }, [drinks, keyword]);
+
+  // Số cột hiện tại cho FlatList
+  const numColumns = isTile ? 2 : 1;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* 1. Header: Tiêu đề + Nút Giỏ hàng */}
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Cafe Menu</Text>
+
+        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('Cart')}>
+          <Text style={styles.btnText}>Giỏ hàng ({cartCount})</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 2. Ô tìm kiếm + Nút Xóa */}
+      <View style={styles.row}>
+        <TextInput style={styles.input} placeholder="Tìm đồ uống..." value={keyword} onChangeText={setKeyword} />
+
+        <TouchableOpacity style={styles.btnGray} onPress={() => setKeyword('')}>
+          <Text>Xóa</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 3. Switch Dạng lưới + Nút Làm mới */}
+      <View style={styles.headerRow}>
+        <View style={styles.switchRow}>
+          <Text style={{ marginRight: 8 }}>Dạng lưới</Text>
+          <Switch value={isTile} onValueChange={setIsTile} />
+        </View>
+
+        <TouchableOpacity style={styles.btnGray} onPress={handleRefresh}>
+          <Text>Làm mới</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* 4. Dòng Đã chọn */}
+      {selectedName !== '' && (
+        <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
+      )}
+
+      {/* 5. Loading hoặc Danh sách */}
+      {loading ? (
+        <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+      ) : (
+        <FlatList
+          key={String(numColumns)}
+          data={filtered}
+          keyExtractor={(item) => item.id}
+          numColumns={numColumns}
+          columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+          ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy đồ uống.</Text>}
+          renderItem={({ item }) => (
+            <DrinkCard drink={item} layout={isTile ? 'tile' : 'row'} onSelect={handleSelect} />
+          )}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+// ==================== MÀN HÌNH DETAIL ====================
+function DetailScreen({ route }: NativeStackScreenProps<RootStackParamList, 'Detail'>) {
+  // 1. Đọc id từ route.params & tìm đồ uống trong DRINKS
+  const { id } = route.params;
+  const drink = DRINKS.find((d) => d.id === id);
+
+  // 2. Kết nối Redux: kiểm tra món đã có trong giỏ chưa
+  const dispatch = useDispatch();
+  const inCart = useSelector((s: RootState) => s.cart.items.some((i) => i.id === id));
+
+  if (!drink) return <View style={styles.container}><Text>Không tìm thấy.</Text></View>;
+
+  return (
+    <View style={styles.container}>
+      {/* Ảnh & Thông tin chi tiết */}
+      <Image source={{ uri: drink.image }} style={styles.detailImg} />
+
+      <Text style={styles.title}>{drink.name}</Text>
+      <Text style={styles.detailText}>Danh mục: {drink.category}</Text>
+      <Text style={styles.detailText}>Giá: {formatPrice(drink.price)}</Text>
+      <Text style={styles.detailText}>Đánh giá: ⭐ {drink.rating.toFixed(1)}</Text>
+      <Text style={styles.detailText}>Trạng thái: {drink.isAvailable ? '✅ Còn hàng' : '❌ Hết hàng'}</Text>
+
+      {/* Nút Thêm / Xóa khỏi giỏ */}
+      <TouchableOpacity
+        style={[styles.btn, { marginTop: 16, alignSelf: 'flex-start' }, inCart && styles.btnDanger]}
+        onPress={() => dispatch(inCart ? removeFromCart(drink.id) : addToCart(drink))}
+      >
+        <Text style={styles.btnText}>{inCart ? 'Xóa khỏi giỏ' : 'Thêm vào giỏ'}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// ==================== MÀN HÌNH CART ====================
+function CartScreen() {
+  // Đọc danh sách món & tổng tiền từ Redux Store
+  const items = useSelector((s: RootState) => s.cart.items);
+  const total = useSelector(selectCartTotal);
+  const dispatch = useDispatch();
+
+  return (
+    <View style={styles.container}>
+      {/* Danh sách món trong giỏ */}
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        ListEmptyComponent={<Text style={styles.empty}>Giỏ hàng trống.</Text>}
+        renderItem={({ item }) => (
+          <View style={styles.cartItem}>
+            {/* Tên & Giá x Số lượng */}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cartName}>{item.name}</Text>
+              <Text>{formatPrice(item.price)} × {item.qty}</Text>
+            </View>
+
+            {/* Nút - / + / Xóa */}
+            <View style={styles.qtyRow}>
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => dispatch(decreaseQty(item.id))}>
+                <Text style={styles.qtyText}>-</Text>
+              </TouchableOpacity>
+
+              <Text style={styles.qtyNum}>{item.qty}</Text>
+
+              <TouchableOpacity style={styles.qtyBtn} onPress={() => dispatch(increaseQty(item.id))}>
+                <Text style={styles.qtyText}>+</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.btnGray} onPress={() => dispatch(removeFromCart(item.id))}>
+                <Text>Xóa</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      />
+
+      {/* Tổng tiền */}
+      <Text style={styles.total}>Tổng: {formatPrice(total)}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  return (
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Home">
+            <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Chi tiết' }} />
+            <Stack.Screen name="Cart" component={CartScreen} options={{ title: 'Giỏ hàng' }} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 14, backgroundColor: '#f8fafc' },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '700', color: '#111' },
+  input: { flex: 1, backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  btn: { backgroundColor: '#2563eb', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  btnDanger: { backgroundColor: '#dc2626' },
+  btnText: { color: '#fff', fontWeight: '600' },
+  btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
+  selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
+  columnWrapper: { justifyContent: 'space-between' },
+  empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
+  detailImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12, backgroundColor: '#eee' },
+  detailText: { fontSize: 15, marginTop: 6 },
+  cartItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: 12, borderRadius: 8, marginBottom: 8, borderWidth: 1, borderColor: '#e5e7eb' },
+  cartName: { fontSize: 15, fontWeight: '600' },
+  qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  qtyBtn: { backgroundColor: '#e5e7eb', width: 28, height: 28, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  qtyText: { fontSize: 16, fontWeight: '700' },
+  qtyNum: { minWidth: 20, textAlign: 'center', fontWeight: '600' },
+  total: { fontSize: 18, fontWeight: '700', paddingVertical: 12, borderTopWidth: 1, borderColor: '#e5e7eb' },
+});
+```
+
+📸 **Chụp Câu 10:**
+
+1. Ở `Home` thấy nút `"Giỏ hàng (N)"` tự tăng khi thêm món.
+2. Bấm vào `"Giỏ hàng (N)"` → chụp màn `Cart` hiện danh sách món + dòng `"Tổng: ...đ"`.
+3. Xóa hết món → chụp dòng `"Giỏ hàng trống."`.
