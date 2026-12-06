@@ -6,8 +6,8 @@
 
 ## 📑 Mục lục nhanh
 
-- [1. Bảng Prefix Snippet (`cf...` & `rn...`)](#m1)
-- [2. Cấu trúc thư mục & Lệnh chạy (Snack / Windows / macOS)](#m2)
+- [1. Bảng Prefix Snippet (`cf...` &amp; `rn...`)](#m1)
+- [2. Cấu trúc thư mục &amp; Lệnh chạy (Snack / Windows / macOS)](#m2)
 - [3. Code Full 10/10 Copy-Paste (bấm từng file để mở)](#m3)
 - [4. Checklist 10 câu chấm điểm](#m4)
 - [5. Xoay sở khi đề đổi chủ đề / thêm yêu cầu (5.1 → 5.7)](#m5)
@@ -83,6 +83,7 @@ cafe-menu-app/
 ### Cách nộp bài đúng yêu cầu thầy (`HoTen_MSSV.zip`, không cần đăng nhập Snack)
 
 Theo yêu cầu của thầy:
+
 - **File Word (`.docx`):** Ứng với **từng câu (Câu 1 → Câu 10)** phải có đủ 4 phần: **Ảnh Full Màn hình (có ngày giờ) + Full Code + UI kết quả + Trả lời ngắn gọn**.
 - **Source code:** Chỉ cần **copy từng file và lưu lại** (không cần compile, không cần `node_modules`).
 - **Tên file nộp:** `HoTen_MSSV.zip` *(Họ Tên trước, MSSV sau)*.
@@ -1163,6 +1164,7 @@ export const DRINKS: Drink[] = [
 ];
 
 // Hàm giả lập tải dữ liệu bất đồng bộ sau 800ms
+// (Muốn giả lập lỗi: đổi resolve([...DRINKS]) thành reject(new Error('Không thể tải dữ liệu!')))
 export const loadDrinks = (): Promise<Drink[]> =>
   new Promise((resolve) => setTimeout(() => resolve([...DRINKS]), 800));
 ```
@@ -2258,10 +2260,11 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // ==================== MÀN HÌNH HOME ====================
 function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
-  // 1. State dữ liệu, loading, refresh
+  // 1. State dữ liệu, loading, refresh & lỗi tải dữ liệu
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // 2. State 1/2 cột, tìm kiếm & món vừa chọn
   const [isTile, setIsTile] = useState(false);
@@ -2271,22 +2274,30 @@ function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, '
   // 3. Đọc tổng số món trong giỏ từ Redux
   const cartCount = useSelector(selectCartCount);
 
-  // 4. Tải dữ liệu lần đầu
-  useEffect(() => {
-    loadDrinks().then((data) => {
-      setDrinks(data);
-      setLoading(false);
-    });
+  // 4. Hàm tải dữ liệu chung (có bắt lỗi .catch)
+  const fetchDrinks = useCallback((isRefresh = false) => {
+    setError(null);
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+
+    loadDrinks()
+      .then((data) => setDrinks(data))
+      .catch((e: any) => setError(e?.message || 'Không thể tải danh sách đồ uống.'))
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
   }, []);
 
-  // 5. Làm mới danh sách
+  // Tải dữ liệu lần đầu
+  useEffect(() => {
+    fetchDrinks(false);
+  }, [fetchDrinks]);
+
+  // 5. Làm mới danh sách (giữ nguyên chế độ 1/2 cột)
   const handleRefresh = useCallback(() => {
-    setRefreshing(true);
-    loadDrinks().then((data) => {
-      setDrinks(data);
-      setRefreshing(false);
-    });
-  }, []);
+    fetchDrinks(true);
+  }, [fetchDrinks]);
 
   // 6. Lưu tên món vừa chọn & chuyển sang Detail kèm id
   const handleSelect = useCallback((id: string) => {
@@ -2341,9 +2352,17 @@ function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, '
         <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
       )}
 
-      {/* 5. Loading hoặc Danh sách */}
+      {/* 5. Loading, Báo lỗi (+ Thử lại), hoặc Danh sách */}
       {loading ? (
         <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+      ) : error ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+
+          <TouchableOpacity style={styles.btn} onPress={() => fetchDrinks(false)}>
+            <Text style={styles.btnText}>Thử lại</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <FlatList
           key={String(numColumns)}
@@ -2473,6 +2492,8 @@ const styles = StyleSheet.create({
   btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
   selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
   columnWrapper: { justifyContent: 'space-between' },
+  errorBox: { alignItems: 'center', marginTop: 32, gap: 10 },
+  errorText: { color: '#dc2626', fontSize: 15, fontWeight: '600', textAlign: 'center' },
   empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
   detailImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12, backgroundColor: '#eee' },
   detailText: { fontSize: 15, marginTop: 6 },
@@ -2493,4 +2514,3 @@ const styles = StyleSheet.create({
 3. Xóa hết món → chụp dòng `"Giỏ hàng trống."`.
 
 </details>
-
