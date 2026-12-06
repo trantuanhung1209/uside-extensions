@@ -72,12 +72,56 @@ cafe-menu-app/
 ### Các bước chạy trên Expo Snack (Copy-Paste là chạy)
 
 1. Mở [https://snack.expo.dev/](https://snack.expo.dev/) (không cần đăng nhập), chuyển preview bên phải sang tab **Web**.
-2. Mở `package.json`, thêm 6 thư viện ở mục **3.1** vào `"dependencies"` (hoặc khi paste code xong, bấm nút **Add dependency** ở thanh báo đỏ phía dưới).
-3. Tạo 3 file mới theo đúng cấu trúc trên (bấm dấu `+` bên thanh Project):
+2. *(Mẹo tránh lỗi SDK 56)* Ở **góc dưới bên phải**, nếu đang là `v56.0.0` thì đổi xuống **`v54.0.0`** (hoặc giữ `v56.0.0` nhưng dùng `"react-native-screens": "4.4.0"` và không bấm Update/Fix).
+3. Mở `package.json`, dán 6 thư viện ở mục **3.1** vào `"dependencies"`.
+4. Tạo 3 file mới theo đúng cấu trúc trên (bấm dấu `+` bên thanh Project):
    - `data/drinks.ts`
    - `components/DrinkCard.tsx`
    - `store.ts`
-4. Copy-paste code từ **Mục 3** bên dưới vào từng file tương ứng và `App.tsx` → **Chạy luôn 10/10 câu**.
+5. Copy-paste code từ **Mục 3** (hoặc từng câu ở **Mục 6**) vào từng file tương ứng và `App.tsx` → **Chạy luôn 10/10 câu**.
+
+### Cách nộp bài đúng yêu cầu thầy (`HoTen_MSSV.zip`, không cần đăng nhập Snack)
+
+Theo yêu cầu của thầy:
+- **File Word (`.docx`):** Ứng với **từng câu (Câu 1 → Câu 10)** phải có đủ 4 phần: **Ảnh Full Màn hình (có ngày giờ) + Full Code + UI kết quả + Trả lời ngắn gọn**.
+- **Source code:** Chỉ cần **copy từng file và lưu lại** (không cần compile, không cần `node_modules`).
+- **Tên file nộp:** `HoTen_MSSV.zip` *(Họ Tên trước, MSSV sau)*.
+
+#### Bước 1: Tạo sẵn thư mục nộp bài `HoTen_MSSV` trên máy Windows
+
+Mở **PowerShell** (đổi `HoTen_MSSV` thành tên & MSSV của bạn):
+
+```powershell
+mkdir HoTen_MSSV\source\data, HoTen_MSSV\source\components
+New-Item HoTen_MSSV\source\package.json, HoTen_MSSV\source\App.tsx, HoTen_MSSV\source\store.ts, HoTen_MSSV\source\data\drinks.ts, HoTen_MSSV\source\components\DrinkCard.tsx -ItemType File
+code HoTen_MSSV\source
+```
+
+*(Nếu dùng **CMD** thì chạy:)*
+
+```cmd
+mkdir HoTen_MSSV\source\data HoTen_MSSV\source\components
+type nul > HoTen_MSSV\source\package.json
+type nul > HoTen_MSSV\source\App.tsx
+type nul > HoTen_MSSV\source\store.ts
+type nul > HoTen_MSSV\source\data\drinks.ts
+type nul > HoTen_MSSV\source\components\DrinkCard.tsx
+code HoTen_MSSV\source
+```
+
+#### Bước 2: Copy từng file từ Snack dán vào VS Code (`Ctrl + A` → `Ctrl + C` → `Ctrl + V` → `Ctrl + S`)
+
+- [ ] `package.json`
+- [ ] `data/drinks.ts`
+- [ ] `components/DrinkCard.tsx`
+- [ ] `store.ts`
+- [ ] `App.tsx`
+
+#### Bước 3: Hoàn thiện File Word (`.docx`) & nén `HoTen_MSSV.zip`
+
+- Lưu file Word vào ngay trong thư mục `HoTen_MSSV\` (cùng cấp với thư mục `source/`).
+- Kiểm tra trong Word **mỗi câu 1 → 10** đều đã có: **Ảnh full màn hình (thấy ngày giờ + UI)** + **Full Code** + **Trả lời ngắn**.
+- Chuột phải vào thư mục `HoTen_MSSV` → **Send to → Compressed (zipped) folder** (Win 10) hoặc **Compress to ZIP file** (Win 11) → ra file **`HoTen_MSSV.zip`** để nộp!
 
 ### Các lệnh tạo & chạy dự án trên VS Code (localhost Web)
 
@@ -142,13 +186,15 @@ npx expo start --web
 <summary><strong>📌 3.1. <code>package.json</code> (thêm vào <code>"dependencies"</code>)</strong></summary>
 
 ```json
-"@react-navigation/native": "*",
-"@react-navigation/native-stack": "*",
-"react-native-screens": "*",
-"react-native-safe-area-context": "*",
-"@reduxjs/toolkit": "*",
-"react-redux": "*"
+"@react-navigation/native": "^7.0.14",
+"@react-navigation/native-stack": "^7.2.0",
+"react-native-screens": "4.4.0",
+"react-native-safe-area-context": "~5.7.0",
+"@reduxjs/toolkit": "^2.5.0",
+"react-redux": "^9.2.0"
 ```
+
+> ⚠️ **Lưu ý lỗi trên Snack:** Không dùng `"react-native-screens": "*"` hoặc `~4.26.0` vì bản mới bị lỗi codegen trên Snackager. Nếu `4.4.0` vẫn báo đỏ theo SDK của Snack, đổi sang `"react-native-screens": "3.34.0"` + `"@react-navigation/native": "6.1.18"` + `"@react-navigation/native-stack": "6.11.0"`.
 
 </details>
 
