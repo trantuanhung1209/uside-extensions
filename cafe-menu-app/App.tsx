@@ -25,10 +25,11 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // ==================== MÀN HÌNH HOME ====================
 function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Home'>) {
-  // 1. State dữ liệu, loading, refresh
+  // 1. State dữ liệu, loading, refresh & lỗi tải dữ liệu
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // 2. State hiển thị 1/2 cột, tìm kiếm, lọc danh mục, sắp xếp, món vừa chọn
   const [isTile, setIsTile] = useState(false);
@@ -40,22 +41,30 @@ function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, '
   // 3. Lấy số lượng món trong giỏ từ Redux
   const cartCount = useSelector(selectCartCount);
 
-  // 4. Tải dữ liệu lần đầu khi mở màn hình
-  useEffect(() => {
-    loadDrinks().then((data) => {
-      setDrinks(data);
-      setLoading(false);
-    });
+  // 4. Hàm tải dữ liệu chung (có bắt lỗi .catch)
+  const fetchDrinks = useCallback((isRefresh = false) => {
+    setError(null);
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+
+    loadDrinks()
+      .then((data) => setDrinks(data))
+      .catch((e: any) => setError(e?.message || 'Không thể tải danh sách đồ uống.'))
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
   }, []);
+
+  // Tải dữ liệu lần đầu khi mở màn hình
+  useEffect(() => {
+    fetchDrinks(false);
+  }, [fetchDrinks]);
 
   // 5. Làm mới danh sách (giữ nguyên chế độ 1/2 cột)
   const handleRefresh = useCallback(() => {
-    setRefreshing(true);
-    loadDrinks().then((data) => {
-      setDrinks(data);
-      setRefreshing(false);
-    });
-  }, []);
+    fetchDrinks(true);
+  }, [fetchDrinks]);
 
   // 6. Xử lý khi bấm chọn 1 thẻ: lưu tên "Đã chọn" & mở màn Detail
   const handleSelect = useCallback((id: string) => {
@@ -154,9 +163,17 @@ function HomeScreen({ navigation }: NativeStackScreenProps<RootStackParamList, '
         <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
       )}
 
-      {/* 6. Loading hoặc Danh sách đồ uống */}
+      {/* 6. Loading, Báo lỗi (+ Thử lại), hoặc Danh sách đồ uống */}
       {loading ? (
         <ActivityIndicator size="large" style={{ marginTop: 40 }} />
+      ) : error ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{error}</Text>
+
+          <TouchableOpacity style={styles.btn} onPress={() => fetchDrinks(false)}>
+            <Text style={styles.btnText}>Thử lại</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <FlatList
           key={String(numColumns)}
@@ -308,6 +325,8 @@ const styles = StyleSheet.create({
   btnGray: { backgroundColor: '#e5e7eb', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8 },
   selected: { marginBottom: 8, color: '#1d4ed8', fontWeight: '600' },
   columnWrapper: { justifyContent: 'space-between' },
+  errorBox: { alignItems: 'center', marginTop: 32, gap: 10 },
+  errorText: { color: '#dc2626', fontSize: 15, fontWeight: '600', textAlign: 'center' },
   empty: { textAlign: 'center', marginTop: 32, color: '#6b7280', fontSize: 15 },
   detailImg: { width: '100%', height: 220, borderRadius: 12, marginBottom: 12, backgroundColor: '#eee' },
   detailText: { fontSize: 15, marginTop: 6 },

@@ -27,5 +27,6 @@ export const DRINKS: Drink[] = [
 ];
 
 // Hàm giả lập tải dữ liệu bất đồng bộ sau 800ms
+// (Muốn giả lập lỗi: đổi resolve([...DRINKS]) thành reject(new Error('Không thể tải dữ liệu!')))
 export const loadDrinks = (): Promise<Drink[]> =>
   new Promise((resolve) => setTimeout(() => resolve([...DRINKS]), 800));
