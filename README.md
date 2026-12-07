@@ -189,10 +189,12 @@ npx expo start --web
 ```json
 "@react-navigation/native": "^7.0.14",
 "@react-navigation/native-stack": "^7.2.0",
-"react-native-screens": "4.4.0",
-"react-native-safe-area-context": "~5.7.0",
 "@reduxjs/toolkit": "^2.5.0",
-"react-redux": "^9.2.0"
+"react-redux": "^9.2.0",
+"react-native-screens": "~4.11.1",
+"react-native-safe-area-context": "5.4.0",
+"@types/react": "19.0.0",
+"redux": "5.0.0"
 ```
 
 > ⚠️ **Lưu ý lỗi trên Snack:** Không dùng `"react-native-screens": "*"` hoặc `~4.26.0` vì bản mới bị lỗi codegen trên Snackager. Nếu `4.4.0` vẫn báo đỏ theo SDK của Snack, đổi sang `"react-native-screens": "3.34.0"` + `"@react-navigation/native": "6.1.18"` + `"@react-navigation/native-stack": "6.11.0"`.
@@ -783,31 +785,33 @@ const styles = StyleSheet.create({
 
 ## 5. Cách xoay sở nhanh khi đề thi thật đổi chủ đề / thêm yêu cầu
 
-1. **Đề đổi chủ đề (VD: Cafe → Book / Movie / Phone / Course):**
-   - Vẫn bung bộ `cfdata` → `cfcard` → `cfstore` → `cfapp` như bình thường.
-   - Bấm `Ctrl + H` (Find & Replace) bật **Match Case** (`Aa`) rồi thay theo thứ tự:
-     - `Drink` → `Book` (hoặc `Movie` / `Product`)
-     - `drink` → `book`
-     - `DRINKS` → `BOOKS`
-     - `Cafe Menu` → tiêu đề đề bài yêu cầu
-   - Đổi tên trường nếu đề khác (VD: `category` → `author` / `genre`, `price` → `year`).
-2. **Đề yêu cầu gọi API thay vì mảng tĩnh:** Dùng `rnfetch` thay cho `loadDrinks()`.
-3. **Đề thêm lọc theo danh mục hoặc sắp xếp:** Dán `rnfilter` hoặc `rnsort` vào `HomeScreen`.
-4. **Đề đổi Giỏ hàng thành Yêu thích / Watchlist:** Dùng `rnfav` thay cho `cfstore`.
-5. **Đề nâng cấp Giỏ hàng có số lượng `+` / `-`:** Dùng `rnqty` thay cho `cfstore`.
-6. **Đề thêm chức năng thêm item mới:** Dùng `rnadd`.
-
 <details>
-<summary><strong>📌 5.1. Đề đổi chủ đề (VD: Cafe → Book / Movie / Phone / Course)</strong></summary>
+<summary><strong>📌 5.1. Đề đổi chủ đề — Bảng sửa nhanh từng câu (Câu 1 → Câu 10)</strong></summary>
 
-1. Vẫn bung bộ `cfdata` → `cfcard` → `cfstore` → `cfapp` như bình thường.
-2. Trong từng file, bấm `Ctrl + H` (Find & Replace), bật nút **`Aa` (Match Case)** rồi Replace All theo đúng thứ tự:
-   - `Drink` → `Book` *(hoặc `Movie`, `Product`...)*
-   - `drink` → `book`
-   - `DRINKS` → `BOOKS`
-   - `Cafe Menu` → tiêu đề đề bài yêu cầu
-3. Đổi tên file nếu đề bắt buộc (VD: `data/books.ts`, `components/BookCard.tsx`) và sửa lại dòng `import` trong `App.tsx`, `store.ts`, `BookCard.tsx`.
-4. Đổi tên trường nếu đề khác (VD: `category` → `author` hoặc `genre`, `price` → `year`).
+#### Bước 0: Đổi tên hàng loạt trong 30 giây (`Ctrl + H`, bật nút `Aa` Match Case)
+
+1. `Drink` → tên model đề cho (`Book` / `Movie` / `Product` / `Course`)
+2. `drink` → viết thường (`book` / `movie` / `product` / `course`)
+3. `DRINKS` → tên mảng đề cho (`BOOKS` / `MOVIES` / `PRODUCTS`)
+4. `loadDrinks` → tên hàm đề cho (`loadBooks` / `loadMovies`...)
+5. Đổi tên file theo đề (VD: `data/books.ts`, `components/BookCard.tsx`) và sửa lại dòng `import`.
+
+#### Bảng những chỗ cần kiểm tra & sửa riêng ở từng câu
+
+| Câu              | Việc cần kiểm tra & sửa cho khớp đề mới                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Câu 1**  | Đổi tiêu đề `"Cafe Menu"` → tiêu đề đề yêu cầu (VD: `"Book Store"`, `"Movie App"`).                                                                                                                                                                                                                                                                                                                                                             |
+| **Câu 2**  | Sửa các trường trong `interface` & 9 bản ghi mẫu theo đề (VD: `name` → `title`, `category` → `author`/`genre`, `price` → `year`/`duration`, `isAvailable` → `inStock`/`isWatched`). Sửa lại các trường hiển thị trong `renderItem`.                                                                                                                                                                                   |
+| **Câu 3**  | Kiểm tra đúng **tên prop** trong `CardProps` (VD: `book: Book` hay `movie: Movie`). Đổi chỗ hiển thị giá nếu đề không có tiền (VD: thay `formatPrice(item.price)` bằng `Năm: {item.year}`). Giữ nguyên `⭐ {item.rating.toFixed(1)}`, `✅/❌` và dòng `"Đã chọn: ..."`.                                                                                                                                             |
+| **Câu 4**  | Giữ nguyên cấu trúc 1 component + `StyleSheet` mảng. Chỉ kiểm tra đề yêu cầu **ẩn trường nào khi ở `layout="tile"`** (mặc định đang ẩn `category` → đổi thành `{!isTile && <Text>{item.author}</Text>}` nếu đề bảo ẩn tác giả/thể loại).                                                                                                                                                                           |
+| **Câu 5**  | **Giữ nguyên 100%.** Chỉ kiểm tra chữ cạnh `Switch` (`"Dạng lưới"` hay `"2 cột"` / `"Grid"`).                                                                                                                                                                                                                                                                                                                                              |
+| **Câu 6**  | **Giữ nguyên 100%.** Chỉ kiểm tra chữ trên nút (`"Làm mới"` hay `"Tải lại"` / `"Refresh"`).                                                                                                                                                                                                                                                                                                                                                 |
+| **Câu 7**  | Đổi `placeholder="Tìm đồ uống..."` → `"Tìm sách..."` / `"Tìm phim..."`. Đổi chữ rỗng `"Không tìm thấy đồ uống."` → đúng chữ đề yêu cầu. Kiểm tra lọc theo `d.name` hay `d.title`.                                                                                                                                                                                                                                        |
+| **Câu 8**  | Kiểm tra tên màn hình (`Home`/`Detail` hay `MovieList`/`MovieDetail`). Ở `DetailScreen`, sửa các dòng `<Text>` hiển thị cho đủ hết các trường của model mới.                                                                                                                                                                                                                                                                         |
+| **Câu 9**  | • Nếu vẫn là **Giỏ hàng**: giữ nguyên `store.ts`.• Nếu đổi thành **Yêu thích / Watchlist**: đổi tên slice `'cart'` → `'favorites'` / `'watchlist'`, đổi tên action (`addToFavorites`, `removeFromFavorites`), đổi chữ nút ở `Detail` (`"Thêm vào yêu thích"` ↔ `"Xóa khỏi yêu thích"`).                                                                                                          |
+| **Câu 10** | • Nếu là **Giỏ hàng**: giữ nguyên `selectCartCount`, `selectCartTotal`, `"Giỏ hàng (N)"`, `"Tổng: ...đ"`.• Nếu là **Watchlist / Yêu thích** (không có tiền): đổi nút `"Giỏ hàng (N)"` → `"Watchlist (N)"`, đổi `"Giỏ hàng trống."` → `"Danh sách trống."`, bỏ dòng Tổng tiền (hoặc đổi `selectCartTotal` thành selector đề yêu cầu, VD tính **điểm đánh giá trung bình**). |
+
+> 💡 **Mẹo:** Soi kỹ mọi chuỗi nằm trong dấu ngoặc kép `"..."` của đề thi (tiêu đề, placeholder, dòng báo rỗng, tên nút) để khớp 100% rubric chấm điểm.
 
 </details>
 
